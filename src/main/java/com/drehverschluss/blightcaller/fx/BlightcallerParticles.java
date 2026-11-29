@@ -19,7 +19,7 @@ public final class BlightcallerParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GRAVE_WAVE =
             PARTICLES.register("grave_wave", () -> new SimpleParticleType(true));
 
-    // ---- own particle set (phase 14A, used by the spells and curses since 14B1): registered on both sides, drawn by
+    // ---- own particle set (phase 14A, used by the spells and curses since 14B1, soul shred 14B1.1): registered on both sides, drawn by
     // client.fx.BlightParticle; Spell Engine files can name them like its own particles.
 
     /** Rot smoke: thick, uneven puffs with a dark rim, green by default (meant to replace Spell Engine's smoke_medium). */
@@ -30,15 +30,23 @@ public final class BlightcallerParticles {
     public static final DeferredHolder<ParticleType<?>, BlightParticleType> SPORE = PARTICLES.register("spore", BlightParticleType::new);
     /** Hex ember: a small flickering violet ember that burns down (meant to replace magic_spark). */
     public static final DeferredHolder<ParticleType<?>, BlightParticleType> HEX_EMBER = PARTICLES.register("hex_ember", BlightParticleType::new);
-    /** Hex skull: a small bone-white skull, only its eyes glow violet (meant to replace magic_skull). */
+    /**
+     * Hex skull: a small bone-white skull, only its eyes glow violet. Unused since 14B1.1 (the user found our skulls too
+     * distracting, Spell Engine's magic_skull is back); kept registered with its textures for later.
+     */
     public static final DeferredHolder<ParticleType<?>, BlightParticleType> HEX_SKULL = PARTICLES.register("hex_skull", BlightParticleType::new);
     /**
-     * Burning skull (14B1): a bone skull that catches a violet soul flame while it rises and ends as the glowing violet skull
-     * (Soulburn on the target, Last Rites).
+     * Burning skull (14B1): a bone skull that catches a violet soul flame while it rises and ends as the glowing violet skull.
+     * Unused since 14B1.1 (like the hex skull), kept registered with its textures and code for later.
      */
     public static final DeferredHolder<ParticleType<?>, BlightParticleType> BURNING_SKULL = PARTICLES.register("burning_skull", BlightParticleType::new);
     /** Rune: one of several angular carved runes, violet (meant to replace magic_stripe). */
     public static final DeferredHolder<ParticleType<?>, BlightParticleType> RUNE = PARTICLES.register("rune", BlightParticleType::new);
+    /**
+     * Soul shred (14B1.1): Soul Rend's sign on the mob, a shred of soul that tears loose and flutters away sideways (the look
+     * of Drain Soul's shreds, which follow the strands instead).
+     */
+    public static final DeferredHolder<ParticleType<?>, BlightParticleType> SOUL_SHRED = PARTICLES.register("soul_shred", BlightParticleType::new);
 
     private BlightcallerParticles() {}
 

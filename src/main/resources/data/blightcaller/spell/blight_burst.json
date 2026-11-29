@@ -38,37 +38,7 @@
       "projectile": {
         "client_data": {
           "light_level": 12,
-          "travel_particles": [
-            {
-              "id": "blightcaller:spore",
-              "appearance": {
-                "color": 2580638207,
-                "scale": 0.5
-              },
-              "batch": {
-                "count": 1.0,
-                "shape": "SPHERE",
-                "anchor": "ENTITY",
-                "min_speed": 0.0,
-                "max_speed": 0.02
-              }
-            },
-            {
-              "id": "blightcaller:rot_drip",
-              "appearance": {
-                "color": 1606376191,
-                "scale": 0.8,
-                "glow": false
-              },
-              "batch": {
-                "count": 0.6,
-                "shape": "SPHERE",
-                "anchor": "ENTITY",
-                "min_speed": 0.0,
-                "max_speed": 0.0
-              }
-            }
-          ]
+          "travel_particles": []
         }
       }
     }
@@ -85,14 +55,13 @@
       "visuals": {
         "particles": [
           {
-            "id": "blightcaller:rot_drip",
+            "id": "minecraft:item_slime",
             "appearance": {
-              "color": 1606376191,
               "motion": "BURST",
               "scale": 0.8
             },
             "batch": {
-              "count": 8.0,
+              "count": 12.0,
               "shape": "SPHERE",
               "anchor": "ENTITY",
               "min_speed": 0.15,
@@ -141,48 +110,17 @@
           }
         },
         {
-          "id": "blightcaller:rot_drip",
+          "id": "minecraft:item_slime",
           "appearance": {
-            "color": 1606376191,
             "motion": "BURST",
             "scale": 0.9
           },
           "batch": {
-            "count": 12.0,
+            "count": 18.0,
             "shape": "CIRCLE",
             "anchor": "GROUND",
             "min_speed": 0.15,
             "max_speed": 0.3
-          }
-        },
-        {
-          "id": "spell_engine:smoke_medium",
-          "appearance": {
-            "color": 1606376089,
-            "motion": "BURST",
-            "scale": 1.2
-          },
-          "batch": {
-            "count": 16.0,
-            "shape": "CIRCLE",
-            "anchor": "GROUND",
-            "min_speed": 0.25,
-            "max_speed": 0.4
-          }
-        },
-        {
-          "id": "blightcaller:spore",
-          "appearance": {
-            "color": 2297462015,
-            "motion": "BURST",
-            "scale": 0.7
-          },
-          "batch": {
-            "count": 12.0,
-            "shape": "SPHERE",
-            "anchor": "ENTITY",
-            "min_speed": 0.2,
-            "max_speed": 0.5
           }
         }
       ]

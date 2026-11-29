@@ -53,26 +53,11 @@
           "particle_spawn_interval": 3,
           "interval_particles": [
             {
-              "id": "blightcaller:spore",
+              "id": "spell_engine:smoke_medium",
               "appearance": {
-                "color": 2580638207,
+                "color": 1315650201,
                 "motion": "STATIC",
-                "scale": 0.55
-              },
-              "batch": {
-                "count": 5.0,
-                "shape": "PILLAR",
-                "anchor": "GROUND",
-                "min_speed": 0.0,
-                "max_speed": 0.0
-              }
-            },
-            {
-              "id": "blightcaller:rot_smoke",
-              "appearance": {
-                "color": 1585068774,
-                "motion": "STATIC",
-                "scale": 0.6
+                "scale": 0.9
               },
               "batch": {
                 "count": 1.5,
@@ -80,21 +65,6 @@
                 "anchor": "GROUND",
                 "min_speed": 0.0,
                 "max_speed": 0.004
-              }
-            },
-            {
-              "id": "blightcaller:spore",
-              "appearance": {
-                "color": 3387467980,
-                "motion": "ASCEND",
-                "scale": 0.35
-              },
-              "batch": {
-                "count": 1.5,
-                "shape": "PILLAR",
-                "anchor": "GROUND",
-                "min_speed": 0.01,
-                "max_speed": 0.03
               }
             },
             {
@@ -110,6 +80,16 @@
                 "anchor": "GROUND",
                 "min_speed": 0.015,
                 "max_speed": 0.035
+              }
+            },
+            {
+              "id": "minecraft:sculk_soul",
+              "batch": {
+                "count": 0.15,
+                "shape": "PILLAR",
+                "anchor": "GROUND",
+                "min_speed": 0.01,
+                "max_speed": 0.03
               }
             }
           ]

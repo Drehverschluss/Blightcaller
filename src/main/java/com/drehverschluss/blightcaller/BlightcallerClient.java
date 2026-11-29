@@ -1,7 +1,6 @@
 package com.drehverschluss.blightcaller;
 
 import com.drehverschluss.blightcaller.client.BlightcallerArmorRenderers;
-import com.drehverschluss.blightcaller.client.CurseParticles;
 import com.drehverschluss.blightcaller.client.CurseTooltips;
 import com.drehverschluss.blightcaller.client.SkillNodeTooltips;
 import com.drehverschluss.blightcaller.compat.skilltree.SkillTab;
@@ -28,7 +27,6 @@ public class BlightcallerClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(FMLClientSetupEvent.class, event -> {
             BlightcallerArmorRenderers.register();
-            event.enqueueWork(CurseParticles::register);
         });
         CurseTooltips.register();
         SkillNodeTooltips.register();

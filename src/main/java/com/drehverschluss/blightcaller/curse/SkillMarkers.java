@@ -502,14 +502,14 @@ public final class SkillMarkers {
     static void arc(ServerLevel level, LivingEntity from, LivingEntity to) {
         Vec3 a = from.position().add(0.0, from.getBbHeight() * 0.6, 0.0);
         Vec3 b = to.position().add(0.0, to.getBbHeight() * 0.6, 0.0);
-        // phase 12B (A4 no. 44): bigger dust (hardly visible before) and spores instead of black ink at the end
+        // phase 12B (A4 no. 44): bigger dust (hardly visible before); the falling spores at the end are gone since 14B1.1
+        // (they looked like Pestilence's spores)
         DustParticleOptions dust = new DustParticleOptions(ROT_COLOR, 1.7F);
         for (int i = 0; i <= 12; i++) {
             double t = i / 12.0;
             Vec3 p = a.lerp(b, t).add(0.0, 0.8 * 4.0 * t * (1.0 - t), 0.0);
             level.sendParticles(dust, p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0.0);
         }
-        level.sendParticles(ParticleTypes.FALLING_SPORE_BLOSSOM, b.x, b.y, b.z, 4, 0.2, 0.2, 0.2, 0.01);
         level.playSound(null, b.x, b.y, b.z, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 0.6F, 0.6F);
     }
 }

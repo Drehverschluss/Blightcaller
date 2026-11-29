@@ -191,7 +191,7 @@
       "visuals": {
         "particles": [
           {
-            "id": "blightcaller:burning_skull",
+            "id": "spell_engine:magic_skull",
             "appearance": {
               "color": 1868294399,
               "motion": "BURST",
@@ -199,7 +199,7 @@
               "glow": true
             },
             "batch": {
-              "count": 4.0,
+              "count": 8.0,
               "shape": "SPHERE",
               "anchor": "ENTITY",
               "min_speed": 0.1,

@@ -42,10 +42,19 @@ public final class BlightParticleType extends ParticleGroupType {
      * @param glow  full bright or lit by the world, null for the particle's own choice
      */
     public ParticleGroupType with(long rgba, float scale, @Nullable Boolean glow) {
+        return with(rgba, scale, glow, null);
+    }
+
+    /**
+     * This type with a look and a motion (client code that spawns the particle itself; the motion is not sent over the
+     * network or written by the codec).
+     */
+    public ParticleGroupType with(long rgba, float scale, @Nullable Boolean glow, @Nullable ParticleGroup.Motion motion) {
         ParticleGroup.Appearance look = new ParticleGroup.Appearance();
         look.color = rgba;
         look.scale = scale;
         look.glow = glow;
+        look.motion = motion;
         return spawnable(look, null);
     }
 

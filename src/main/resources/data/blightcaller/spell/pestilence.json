@@ -44,22 +44,6 @@
       "visuals": {
         "particles": [
           {
-            "id": "blightcaller:rot_smoke",
-            "appearance": {
-              "color": 2325359257,
-              "motion": "BURST",
-              "scale": 1.3
-            },
-            "batch": {
-              "count": 14.0,
-              "shape": "SPHERE",
-              "anchor": "ENTITY",
-              "vertical_origin": 0.6,
-              "min_speed": 0.08,
-              "max_speed": 0.2
-            }
-          },
-          {
             "id": "blightcaller:spore",
             "appearance": {
               "color": 3302245887,

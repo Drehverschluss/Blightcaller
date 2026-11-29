@@ -1,16 +1,15 @@
 package com.drehverschluss.blightcaller.client.fx;
 
 import com.drehverschluss.blightcaller.Blightcaller;
+import com.drehverschluss.blightcaller.client.CurseParticles;
 import com.drehverschluss.blightcaller.client.display.CurseDisplay;
 import com.drehverschluss.blightcaller.curse.CurseEffects;
 import com.drehverschluss.blightcaller.curse.CurseView;
 import com.drehverschluss.blightcaller.fx.BlightcallerParticles;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -20,15 +19,13 @@ import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.spell_engine.api.effect.CustomParticleStatusEffect;
-import net.spell_engine.api.effect.Synchronized;
 
 /**
  * Client visuals of the curses and spells that Spell Engine does not draw by itself.
  * <ul>
- *     <li><b>Curse particles on targets without the display effect</b> (Wither, Ender Dragon, Cataclysm bosses): Spell
- *     Engine only spawns curse particles for synchronized effects; for curses that are only in the synced curse view the
- *     same particle spawner is called here, every client tick.</li>
+ *     <li><b>The sign of each curse on the mob</b> ({@link CurseParticles}, phase 14B1.1): every client tick for every entity
+ *     with curses in its synced curse view, bosses without the display effect included (until 14B1 Spell Engine spawned the
+ *     curse particles, and only bosses came here).</li>
  *     <li>Gravebind chains and the cast wave ({@link GravebindChains}, links from model files: {@link ChainLinks}) and
  *     Drain Soul ({@link DrainSoulBeam}: soul smoke, the torn soul {@link EntityGhost}, soul shreds), one pass after the
  *     translucent blocks.</li>
@@ -62,10 +59,12 @@ public final class FxClient {
         event.registerSpriteSet(BlightcallerParticles.HEX_SKULL.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.HEX_SKULL, s));
         event.registerSpriteSet(BlightcallerParticles.RUNE.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.RUNE, s));
         event.registerSpriteSet(BlightcallerParticles.BURNING_SKULL.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.BURNING_SKULL, s));
+        event.registerSpriteSet(BlightcallerParticles.SOUL_SHRED.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.SOUL_SHRED, s));
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
         try {
+            CurseParticles.clientTick();
             DrainSoulBeam.tick();
             BlightBurstFx.tick();
         } catch (Exception e) {
@@ -82,27 +81,13 @@ public final class FxClient {
             return;
         }
         try {
-            List<Synchronized.Effect> shown = Synchronized.effectsOf(living);
             for (CurseView.Line line : view.lines()) {
-                MobEffect effect = line.curse().value();
-                if (effect == CurseEffects.GRAVEBIND.value()) {
+                if (line.curse().value() == CurseEffects.GRAVEBIND.value()) {
                     GravebindChains.dust(living, line);
                 }
-                boolean byEngine = false;
-                for (Synchronized.Effect e : shown) {
-                    if (e.effect() == effect) {
-                        byEngine = true;
-                        break;
-                    }
-                }
-                if (byEngine) {
-                    continue;
-                }
-                CustomParticleStatusEffect.Spawner spawner = CustomParticleStatusEffect.spawnerOf(effect);
-                if (spawner != null) {
-                    spawner.spawnParticles(living, line.amplifier());
-                }
             }
+            // the sign of every curse (phase 14B1.1; also on bosses without the display effect)
+            CurseParticles.tick(living, view);
         } catch (Exception e) {
             warn(e);
         }

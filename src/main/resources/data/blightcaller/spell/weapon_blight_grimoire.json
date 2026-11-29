@@ -29,48 +29,17 @@
               }
             },
             {
-              "id": "blightcaller:rot_drip",
+              "id": "minecraft:item_slime",
               "appearance": {
-                "color": 1606376191,
                 "motion": "BURST",
                 "scale": 0.9
               },
               "batch": {
-                "count": 12.0,
+                "count": 18.0,
                 "shape": "CIRCLE",
                 "anchor": "GROUND",
                 "min_speed": 0.15,
                 "max_speed": 0.3
-              }
-            },
-            {
-              "id": "spell_engine:smoke_medium",
-              "appearance": {
-                "color": 1606376089,
-                "motion": "BURST",
-                "scale": 1.2
-              },
-              "batch": {
-                "count": 16.0,
-                "shape": "CIRCLE",
-                "anchor": "GROUND",
-                "min_speed": 0.25,
-                "max_speed": 0.4
-              }
-            },
-            {
-              "id": "blightcaller:spore",
-              "appearance": {
-                "color": 2297462015,
-                "motion": "BURST",
-                "scale": 0.7
-              },
-              "batch": {
-                "count": 12.0,
-                "shape": "SPHERE",
-                "anchor": "ENTITY",
-                "min_speed": 0.2,
-                "max_speed": 0.5
               }
             }
           ]

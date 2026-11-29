@@ -2,6 +2,7 @@ package com.drehverschluss.blightcaller.curse;
 
 import com.drehverschluss.blightcaller.Blightcaller;
 import com.drehverschluss.blightcaller.config.BlightcallerConfig;
+import com.drehverschluss.blightcaller.fx.BlightcallerParticles;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -238,7 +239,9 @@ public final class SoulMigration {
             f.level().playSound(null, f.from().x, f.from().y, f.from().z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
         }
         if (t >= 1.0) {
-            f.level().sendParticles(ParticleTypes.SOUL, end.x, end.y, end.z, 6, 0.25, 0.3, 0.25, 0.02);
+            // a short burst of violet hex embers: the curses arrive (14B1.1; the soul faces looked like Soulburn's sculk souls)
+            f.level().sendParticles(BlightcallerParticles.HEX_EMBER.get().with(0x6F5BE8FFL, 0.8F, true), end.x, end.y, end.z, 10,
+                    0.25, 0.3, 0.25, 0.04);
             f.level().playSound(null, end.x, end.y, end.z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.5F, 1.2F);
             return true;
         }

@@ -1,146 +1,228 @@
 package com.drehverschluss.blightcaller.client;
 
+import com.drehverschluss.blightcaller.client.fx.BlightParticle;
 import com.drehverschluss.blightcaller.curse.CurseEffects;
-import net.spell_engine.api.effect.CustomParticleStatusEffect;
-import net.spell_engine.api.render.BuffParticleSpawner;
+import com.drehverschluss.blightcaller.curse.CurseView;
+import com.drehverschluss.blightcaller.fx.BlightParticleType;
+import com.drehverschluss.blightcaller.fx.BlightcallerParticles;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import net.spell_engine.api.spell.fx.ParticleGroup;
-import net.spell_engine.api.spell.fx.ParticleGroupBuilder;
-import net.spell_engine.fx.SpellEngineParticles;
 
 /**
- * Particles of the curses, drawn on every cursed entity the client sees (Spell Engine spawns them for synchronized
- * effects). One look per curse so three curses on one mob can be told apart: Soulburn burning skulls (bone that catches a
- * violet soul flame) and hex embers, Soul Rot green rot drips, rot smoke and sculk souls, Enfeeble grey violet haze sinking
- * down with runes, Gravebind dark dust at the feet and pale motes (its chains: client.fx.GravebindChains), Soul Rend cyan
- * shreds torn upwards out of the body, Pestilence an olive rot smoke with matte spores.
+ * The sign of each curse on the mob (phase 14B1.1, concept 15.4a): one sign per curse, so the curses on a mob can be told
+ * apart by their effect, even three or four at once. The hit of a spell may show more; on the mob only the sign stays.
+ * <ul>
+ *     <li><b>Soulburn:</b> sculk souls rising calmly out of the middle of the body, up to just below the curse icons. On a
+ *     group (Blight Burst puts it on whole packs) each mob shows fewer, at most half as many, so a pack does not turn into a
+ *     cloud of souls.</li>
+ *     <li><b>Soul Rot:</b> green rot drips falling from the upper body to the ground and green rot smoke hanging at the trunk.</li>
+ *     <li><b>Enfeeble:</b> runes standing and flickering in a ring around the head, below the curse icons (the haze stays
+ *     only at the hit).</li>
+ *     <li><b>Gravebind:</b> its chains ({@code client.fx.GravebindChains}), no particles.</li>
+ *     <li><b>Soul Rend:</b> soul shreds tearing loose at the shoulders and fluttering away sideways ({@code soul_shred}).</li>
+ *     <li><b>Pestilence:</b> a small cloud of matte spores around the legs, sinking.</li>
+ * </ul>
+ * Every sign has its own height and movement: rising in the middle, falling and hanging at the trunk, standing around the
+ * head, flying off sideways at the shoulders, sinking at the legs (user at the halt of 14B1.1: runes at the head instead of the
+ * chest, a little bigger; pale shreds; a group thins the souls out to half at most). Spawned by the client itself for every cursed entity it sees
+ * (from the synced curse view, {@link CurseView}; bosses that refuse the display effect included), never sent over the
+ * network. Particle setting: Blightcaller's own particles thin themselves out ({@code BlightParticle}), the sculk souls the
+ * same way here; vanilla's distance of 32 blocks.
  * <p>
- * Phase 14B1: Soulburn, Soul Rot, Enfeeble (runes) and Pestilence use Blightcaller's own particles (client.fx.BlightParticle);
- * the haze of Enfeeble stays Spell Engine's smoke (user 27.11.), Gravebind and Soul Rend are unchanged.
+ * Until 14B1 the curse particles were Spell Engine particle spawners on the display effects (several particles per curse,
+ * smoke on four curses); since 14B1.1 Spell Engine spawns nothing on the mob.
  */
 public final class CurseParticles {
     // colour plan of phase 12B: violet and the greens a little bluer, so that Complementary does not turn the violet pink
     // (next to Arcane) and the greens yellow (like Pestilence)
-    /** Blue violet #6F5BE8, opaque (RGBA; until 12B #8A5BE0). */
-    public static final long VIOLET = 0x6F5BE8FFL;
     /** Sickly green of Soul Rot #5FBF5A, opaque (RGBA; until 12B #7FB24A). */
     public static final long ROT_GREEN = 0x5FBF5AFFL;
-    /** Sickly green, half transparent (RGBA): wisps of Soul Rot. */
+    /** Sickly green, half transparent (RGBA): rot smoke of Soul Rot. */
     public static final long ROT_GREEN_SOFT = 0x5FBF5A99L;
     /** Bright plague spores #C4D445 (RGBA, phase 12B). */
     public static final long PLAGUE_SPORE = 0xC4D445FFL;
-    /** Grey violet of Enfeeble #7D7088, slightly transparent (RGBA). */
-    public static final long ASH_VIOLET = 0x7D7088DDL;
-    /** Pale bone violet of Gravebind #B8A9D9, opaque (RGBA). */
-    public static final long GRAVE_PALE = 0xB8A9D9FFL;
-    /** Dark violet, half transparent (RGBA): grave dust at the feet. */
-    public static final long GRAVE_DUST = 0x3A2A5099L;
-    /** Soul cyan of Soul Rend #2DD4DA, opaque (RGBA). */
-    public static final long SOUL_CYAN = 0x2DD4DAFFL;
-    /** Sickly olive of Pestilence #A8B53A, opaque (RGBA). */
-    public static final long PLAGUE_OLIVE = 0xA8B53AFFL;
-    /** Sickly olive, half transparent (RGBA): plague haze. */
-    public static final long PLAGUE_HAZE = 0x8A9A2A88L;
+    /** Soul Rend's pale shreds: a pale cyan, nearly white (beside the cyan sculk souls of Soulburn). */
+    public static final long SHRED_PALE = 0xD6F5F2FFL;
 
-    private static final String BURNING_SKULL = "blightcaller:burning_skull";
-    private static final String HEX_EMBER = "blightcaller:hex_ember";
-    private static final String ROT_DRIP = "blightcaller:rot_drip";
-    private static final String ROT_SMOKE = "blightcaller:rot_smoke";
-    private static final String RUNE = "blightcaller:rune";
-    private static final String SPORE = "blightcaller:spore";
+    /** Particles are only spawned for entities this close to the camera (vanilla's limit for particles). */
+    private static final double RANGE = 32.0;
+    /** Soulburn on a group: neighbours within this distance count, each one thins the souls of a mob out. */
+    private static final double GROUP_RADIUS = 2.5;
+    private static final float GROUP_THINNING = 0.4F;
+    /** ... but never below this share of a mob alone (user at the halt of 14B1.1: at most half). */
+    private static final float GROUP_MIN_SHARE = 0.5F;
+    /** Sculk souls per tick on one mob alone (about 5 a second, each lives about a second). */
+    private static final float SOULS_PER_TICK = 1.0F / 4.0F;
+    /** Height of the sculk souls' top above the head (the curse icons start about 1 block above the head). */
+    private static final float SOUL_TOP = 0.45F;
+    /** Sculk souls: vanilla's rising particle keeps 0.96 of its speed per tick, at most 44 ticks; rise = speed * this. */
+    private static final float SOUL_RISE_FACTOR = 20.8F;
+
+    /** Positions of the mobs with Soulburn seen last tick and this tick (for the thinning on groups). */
+    private static List<Vec3> burnedLast = new ArrayList<>();
+    private static List<Vec3> burnedNow = new ArrayList<>();
+    private static final int MAX_BURNED = 96;
 
     private CurseParticles() {}
 
-    public static void register() {
-        // Soulburn: bone skulls rising from the body that catch fire and end as glowing violet skulls (the soul burns), violet
-        // hex embers around it (no. 45 and 46 of the 14A list)
-        ParticleGroup skulls = ParticleGroupBuilder.of(BURNING_SKULL)
-                .motion(ParticleGroup.Motion.ASCEND)
-                .color(VIOLET)
-                .scale(1.0F)
-                .glow(true)
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(1.0F).speed(0.03F, 0.06F).verticalOrigin(0.4F));
-        ParticleGroup sparks = ParticleGroupBuilder.of(HEX_EMBER)
-                .motion(ParticleGroup.Motion.FLOAT)
-                .color(VIOLET)
-                .scale(0.7F)
-                .glow(true)
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(2.0F).speed(0.02F, 0.05F).verticalOrigin(0.2F));
-        CustomParticleStatusEffect.register(CurseEffects.SOULBURN.get(),
-                new BuffParticleSpawner(skulls, sparks).withFrequency(4).scaleWithAmplifier(false));
+    /** Start of a client tick: this tick's Soulburn positions become last tick's. */
+    public static void clientTick() {
+        List<Vec3> swap = burnedLast;
+        burnedLast = burnedNow;
+        burnedNow = swap;
+        burnedNow.clear();
+    }
 
-        // Soul Rot: green rot drips running down the body (they hang, fall and splash), glowing green rot smoke, now and then a
-        // sculk soul rising (no skulls, no violet; no. 47 and 48)
-        ParticleGroup drips = ParticleGroupBuilder.of(ROT_DRIP)
-                .color(ROT_GREEN)
-                .scale(1.8F)
-                .glow(true)
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(3.0F).speed(0.0F, 0.02F).verticalOrigin(0.8F));
-        ParticleGroup wisps = ParticleGroupBuilder.of(ROT_SMOKE)
-                .color(ROT_GREEN_SOFT)
-                .scale(0.7F)
-                .glow(true)
-                .motion(ParticleGroup.Motion.ASCEND)
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(1.0F).speed(0.01F, 0.03F).verticalOrigin(0.3F));
-        ParticleGroup souls = ParticleGroupBuilder.of("minecraft:sculk_soul")
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(0.35F).speed(0.01F, 0.03F).verticalOrigin(0.5F));
-        CustomParticleStatusEffect.register(CurseEffects.SOUL_ROT.get(),
-                new BuffParticleSpawner(drips, wisps, souls).withFrequency(4).scaleWithAmplifier(false));
+    /** One client tick of a cursed entity: the sign of every curse on it. */
+    public static void tick(LivingEntity living, CurseView view) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        if (level == null || mc.player == null || living.isInvisibleTo(mc.player)) {
+            return;
+        }
+        // not in front of the own eyes (a cursed player in first person)
+        if (living == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) {
+            return;
+        }
+        if (living.position().distanceToSqr(mc.gameRenderer.getMainCamera().getPosition()) > RANGE * RANGE) {
+            return;
+        }
+        RandomSource random = level.random;
+        long t = level.getGameTime() + living.getId();
+        for (CurseView.Line line : view.lines()) {
+            MobEffect curse = line.curse().value();
+            if (curse == CurseEffects.SOULBURN.value()) {
+                soulburn(level, living, random);
+            } else if (curse == CurseEffects.SOUL_ROT.value()) {
+                if (t % 4 == 0) {
+                    soulRot(level, living, random);
+                }
+            } else if (curse == CurseEffects.ENFEEBLE.value()) {
+                if (t % 5 == 0) {
+                    enfeeble(level, living, random);
+                }
+            } else if (curse == CurseEffects.SOUL_REND.value()) {
+                if (t % 4 == 1) {
+                    soulRend(level, living, random);
+                }
+            } else if (curse == CurseEffects.PESTILENCE.value()) {
+                if (t % 4 == 2) {
+                    pestilence(level, living, random);
+                }
+            }
+            // Gravebind: its chains are the sign (client.fx.GravebindChains)
+        }
+    }
 
-        // Enfeeble: grey violet haze sinking from the head down, slow and dull (no glow), clearly not a damage curse; the haze
-        // stays Spell Engine's smoke (looks better, user 27.11.), the shreds are runes in their own violet (no. 49 and 50)
-        ParticleGroup haze = ParticleGroupBuilder.of(SpellEngineParticles.smoke_medium)
-                .color(ASH_VIOLET)
-                .scale(1.3F)
-                .gravity(0.02F)
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(2.5F).speed(0.0F, 0.01F).verticalOrigin(1.0F));
-        ParticleGroup motes = ParticleGroupBuilder.of(RUNE)
-                .motion(ParticleGroup.Motion.DECELERATE)
-                .scale(1.6F)
-                .glow(true)
-                .gravity(0.03F)
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(2.0F).speed(0.0F, 0.01F).verticalOrigin(0.9F));
-        CustomParticleStatusEffect.register(CurseEffects.ENFEEBLE.get(),
-                new BuffParticleSpawner(haze, motes).withFrequency(5).scaleWithAmplifier(false));
+    /** Sculk souls rising calmly from the middle of the body (just outside it) to just below the curse icons; fewer on a group. */
+    private static void soulburn(ClientLevel level, LivingEntity living, RandomSource random) {
+        Vec3 at = living.position();
+        int neighbours = 0;
+        for (Vec3 other : burnedLast) {
+            double dx = other.x - at.x;
+            double dz = other.z - at.z;
+            double d = dx * dx + dz * dz;
+            if (d > 1.0E-4 && d < GROUP_RADIUS * GROUP_RADIUS && Math.abs(other.y - at.y) < 3.0) {
+                neighbours++;
+            }
+        }
+        if (burnedNow.size() < MAX_BURNED) {
+            burnedNow.add(at);
+        }
+        float chance = SOULS_PER_TICK * Math.max(GROUP_MIN_SHARE, 1.0F / (1.0F + GROUP_THINNING * neighbours));
+        if (random.nextFloat() >= chance || BlightParticle.skipBySetting(level)) {
+            return;
+        }
+        float h = Math.min(living.getBbHeight(), 8.0F);
+        float w = Math.min(living.getBbWidth(), 6.0F);
+        // just outside the body (inside, the model hides them until they pass the head)
+        double r = w * 0.5 + 0.05 + random.nextFloat() * 0.15;
+        double a = random.nextFloat() * Mth.TWO_PI;
+        double y = h * (0.45F + random.nextFloat() * 0.15F);
+        // fast enough that the longest living soul just reaches the top, the others end on the way
+        double vy = Math.max(0.01, (h + SOUL_TOP - y) / SOUL_RISE_FACTOR);
+        add(level, ParticleTypes.SCULK_SOUL, at.x + Math.cos(a) * r, at.y + y, at.z + Math.sin(a) * r, 0.0, vy, 0.0);
+    }
 
-        // Gravebind: dark grave dust at the feet and a few pale motes sinking down the chains (the chains themselves are
-        // drawn by client.fx.GravebindChains; no hands any more, decided 20.11.)
-        ParticleGroup graveMotes = ParticleGroupBuilder.magic(SpellEngineParticles.magic_spark, ParticleGroup.Motion.FLOAT)
-                .color(GRAVE_PALE)
-                .scale(0.6F)
-                .gravity(0.02F)
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(0.8F).speed(0.0F, 0.01F).verticalOrigin(0.6F));
-        ParticleGroup dust = ParticleGroupBuilder.of(SpellEngineParticles.smoke_medium)
-                .color(GRAVE_DUST)
-                .scale(1.0F)
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(1.5F).speed(0.0F, 0.01F).verticalOrigin(0.0F));
-        CustomParticleStatusEffect.register(CurseEffects.GRAVEBIND.get(),
-                new BuffParticleSpawner(graveMotes, dust).withFrequency(4).scaleWithAmplifier(false));
+    /** Rot drips falling from the upper body to the ground, rot smoke hanging at the trunk (no. 47, 48 of the 14A list). */
+    private static void soulRot(ClientLevel level, LivingEntity living, RandomSource random) {
+        float h = Math.min(living.getBbHeight(), 8.0F);
+        float w = Math.min(living.getBbWidth(), 6.0F);
+        BlightParticleType drip = BlightcallerParticles.ROT_DRIP.get();
+        for (int n = 0; n < 3; n++) {
+            Vec3 p = around(living, random, w * 0.5F, h * (0.62F + random.nextFloat() * 0.25F));
+            add(level, drip.with(ROT_GREEN, 1.8F, true), p.x, p.y, p.z, 0.0, 0.0, 0.0);
+        }
+        Vec3 p = around(living, random, w * 0.45F, h * (0.35F + random.nextFloat() * 0.25F));
+        add(level, BlightcallerParticles.ROT_SMOKE.get().with(ROT_GREEN_SOFT, 0.7F, true, ParticleGroup.Motion.DECELERATE),
+                p.x, p.y, p.z, 0.0, 0.0, 0.0);
+    }
 
-        // Soul Rend: cyan soul shreds torn upwards out of the chest, now and then a vanilla soul
-        ParticleGroup shreds = ParticleGroupBuilder.magic(SpellEngineParticles.magic_stripe, ParticleGroup.Motion.ASCEND)
-                .color(SOUL_CYAN)
-                .scale(1.4F)
-                .glow(true)
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(4.0F).speed(0.05F, 0.1F).verticalOrigin(0.5F));
-        ParticleGroup rendSouls = ParticleGroupBuilder.of("minecraft:soul")
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(0.8F).speed(0.01F, 0.03F).verticalOrigin(0.7F));
-        CustomParticleStatusEffect.register(CurseEffects.SOUL_REND.get(),
-                new BuffParticleSpawner(shreds, rendSouls).withFrequency(4).scaleWithAmplifier(false));
+    /**
+     * Runes standing and flickering in a ring around the head, below the curse icons (no. 50; the haze no. 49 is gone from the
+     * mob). The head is taken as the top 0.4 of the hitbox height (at most half a block).
+     */
+    private static void enfeeble(ClientLevel level, LivingEntity living, RandomSource random) {
+        float h = Math.min(living.getBbHeight(), 8.0F);
+        float w = Math.min(living.getBbWidth(), 6.0F);
+        float head = Math.min(0.5F, h * 0.25F);
+        for (int n = 0; n < 2; n++) {
+            Vec3 p = around(living, random, w * 0.5F + 0.25F, h - head * (0.2F + random.nextFloat() * 0.8F));
+            add(level, BlightcallerParticles.RUNE.get().with(-1L, 1.7F, true, ParticleGroup.Motion.STATIC), p.x, p.y, p.z, 0.0, 0.0, 0.0);
+        }
+    }
 
-        // Pestilence: olive rot smoke around the body (not glowing: user at the halt of 14B1, it turned yellow at night with a
-        // shader), matte yellow green spores drifting off it (no. 54 and 55)
-        ParticleGroup plague = ParticleGroupBuilder.of(ROT_SMOKE)
-                .color(PLAGUE_HAZE)
-                .scale(1.1F)
-                .glow(false)
-                .motion(ParticleGroup.Motion.FLOAT)
-                .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(1.5F).speed(0.01F, 0.02F).verticalOrigin(0.5F));
-        ParticleGroup spores = ParticleGroupBuilder.of(SPORE)
-                .motion(ParticleGroup.Motion.FLOAT)
-                .color(PLAGUE_SPORE)
-                .scale(1.15F)
-                .batch(b -> b.shape(ParticleGroup.Shape.SPHERE).count(3.0F).speed(0.02F, 0.05F).verticalOrigin(0.6F));
-        CustomParticleStatusEffect.register(CurseEffects.PESTILENCE.get(),
-                new BuffParticleSpawner(plague, spores).withFrequency(4).scaleWithAmplifier(false));
+    /** Soul shreds tearing loose at the shoulders and fluttering off sideways (the shred moves on its own, BlightParticle). */
+    private static void soulRend(ClientLevel level, LivingEntity living, RandomSource random) {
+        float h = Math.min(living.getBbHeight(), 8.0F);
+        float w = Math.min(living.getBbWidth(), 6.0F);
+        double a = random.nextFloat() * Mth.TWO_PI;
+        double cos = Math.cos(a);
+        double sin = Math.sin(a);
+        Vec3 at = living.position();
+        double y = at.y + h * (0.78F + random.nextFloat() * 0.1F);
+        double speed = 0.07 + random.nextFloat() * 0.03;
+        add(level, BlightcallerParticles.SOUL_SHRED.get().with(SHRED_PALE, 1.0F, true),
+                at.x + cos * w * 0.5, y, at.z + sin * w * 0.5, cos * speed, 0.01, sin * speed);
+    }
+
+    /** A small cloud of matte spores around the legs, sinking slowly (no. 55; the olive rot smoke no. 54 is gone). */
+    private static void pestilence(ClientLevel level, LivingEntity living, RandomSource random) {
+        float h = Math.min(living.getBbHeight(), 8.0F);
+        float w = Math.min(living.getBbWidth(), 6.0F);
+        BlightParticleType spore = BlightcallerParticles.SPORE.get();
+        for (int n = random.nextFloat() < 0.5F ? 2 : 3; n > 0; n--) {
+            double a = random.nextFloat() * Mth.TWO_PI;
+            double r = w * 0.35 + random.nextFloat() * 0.35;
+            Vec3 at = living.position();
+            double y = at.y + h * (0.08F + random.nextFloat() * 0.32F);
+            add(level, spore.with(PLAGUE_SPORE, 1.15F, null), at.x + Math.cos(a) * r, y, at.z + Math.sin(a) * r,
+                    Math.cos(a) * 0.01, -0.004, Math.sin(a) * 0.01);
+        }
+    }
+
+    /** A point on a ring of radius r around the entity's axis, at height y above its feet. */
+    private static Vec3 around(LivingEntity living, RandomSource random, float r, float y) {
+        double a = random.nextFloat() * Mth.TWO_PI;
+        double rr = r * (0.7 + 0.3 * random.nextFloat());
+        return living.position().add(Math.cos(a) * rr, y, Math.sin(a) * rr);
+    }
+
+    /**
+     * Spawns with force (no vanilla limit): Blightcaller's own particles apply the particle setting themselves, the sculk souls
+     * are thinned out before (BlightParticle.skipBySetting).
+     */
+    private static void add(ClientLevel level, ParticleOptions options, double x, double y, double z, double vx, double vy, double vz) {
+        level.addParticle(options, true, x, y, z, vx, vy, vz);
     }
 }

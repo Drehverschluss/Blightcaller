@@ -154,7 +154,7 @@ public final class Blightbloom {
         effects(level, at, radius);
     }
 
-    /** Burst: rot dust and dark spores in a ring, sculk souls rising, falling spores, a wet burst sound. */
+    /** Burst: rot dust and dark dust in a ring, sculk souls rising, a wet burst sound. */
     private static void effects(ServerLevel level, Vec3 at, double radius) {
         DustParticleOptions rot = new DustParticleOptions(ROT_COLOR, 1.4F);
         DustParticleOptions dark = new DustParticleOptions(DARK_COLOR, 1.8F);
@@ -167,9 +167,9 @@ public final class Blightbloom {
                 level.sendParticles(i % 2 == 0 ? rot : dark, x, at.y - 0.3, z, 1, 0.08, 0.15, 0.08, 0.0);
             }
         }
+        // sculk souls: Soulburn's sign (the bloom puts on Soulburn); since 14B1.1 no falling spores any more (they looked like
+        // Pestilence's spores)
         level.sendParticles(ParticleTypes.SCULK_SOUL, at.x, at.y, at.z, 8, 0.4, 0.4, 0.4, 0.06);
-        // phase 12B (A4 no. 44): falling spores instead of a black ink cloud (short lived; the floating spores of spore_blossom_air stayed for seconds)
-        level.sendParticles(ParticleTypes.FALLING_SPORE_BLOSSOM, at.x, at.y, at.z, 10, 0.5, 0.3, 0.5, 0.05);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_DEATH, SoundSource.PLAYERS, 1.0F, 0.5F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.PLAYERS, 1.0F, 0.8F);
     }

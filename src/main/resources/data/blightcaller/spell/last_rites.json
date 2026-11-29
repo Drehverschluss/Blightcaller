@@ -24,11 +24,12 @@
           }
         },
         {
-          "id": "blightcaller:rune",
+          "id": "blightcaller:hex_ember",
           "appearance": {
             "motion": "BURST",
             "scale": 0.8,
-            "glow": true
+            "glow": true,
+            "color": 1868294399
           },
           "batch": {
             "count": 16.0,
@@ -147,7 +148,7 @@
       "visuals": {
         "particles": [
           {
-            "id": "blightcaller:burning_skull",
+            "id": "spell_engine:magic_skull",
             "appearance": {
               "color": 1868294399,
               "motion": "BURST",
@@ -155,7 +156,7 @@
               "glow": true
             },
             "batch": {
-              "count": 3.0,
+              "count": 14.0,
               "shape": "SPHERE",
               "anchor": "ENTITY",
               "vertical_origin": 0.6,

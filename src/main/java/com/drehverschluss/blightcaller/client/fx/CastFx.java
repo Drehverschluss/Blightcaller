@@ -9,10 +9,15 @@ import java.util.Map;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.spell_engine.api.spell.fx.ParticleGroup;
+import net.spell_engine.fx.ParticleGroupType;
 import net.spell_engine.internals.casting.SpellCast;
 import net.spell_engine.internals.casting.SpellCaster;
 import org.jetbrains.annotations.Nullable;
@@ -26,11 +31,13 @@ import org.joml.Matrix4f;
  *     <li><b>Where:</b> the tip found while the item in the hand is drawn ({@link HandTip}, the same as Drain Soul's strands),
  *     in first and third person, also for other players (Spell Engine syncs their cast process to every client).</li>
  *     <li><b>Colour roles:</b> curses violet (hex embers: Hex Bolt, Enfeeble, Gravebind), rot green (rot drips and a little rot
- *     smoke: Soul Rot, Blight Burst), Pestilence spores. Drain Soul has its strands, Last Rites no cast time.</li>
+ *     smoke: Soul Rot), slime drops for Blight Burst (its ball of slime; rot drips are Soul Rot's sign since 14B1.1), Pestilence
+ *     spores. Drain Soul has its strands, Last Rites no cast time.</li>
  *     <li><b>First person:</b> a third as many as in third person, smaller, never a skull and nothing near the middle of the
  *     screen. With a grimoire the tip is below the screen while casting (Spell Engine's animation): there every particle rises,
  *     so it drifts into the lower right of the picture (rot drips become rot smoke, drips cannot rise). Third person now and
- *     then a small hex skull for the violet spells (user at the halt of 14B1: first person as it was, third person 1.5 times).</li>
+ *     then a small violet skull for the violet spells: Spell Engine's {@code magic_skull} again, as before 14B1 (user at the
+ *     halt of 14B1.1: our skulls drew too much attention; first person as it was, third person 1.5 times).</li>
  *     <li>Client option {@code casting.weapon_particles}; the particles thin out with Minecraft's particle setting
  *     ({@link BlightParticle}).</li>
  * </ul>
@@ -40,6 +47,7 @@ public final class CastFx {
     enum Look {
         HEX,
         ROT,
+        SLIME,
         SPORE
     }
 
@@ -48,7 +56,7 @@ public final class CastFx {
             Blightcaller.id("enfeeble"), Look.HEX,
             Blightcaller.id("gravebind"), Look.HEX,
             Blightcaller.id("soul_rot"), Look.ROT,
-            Blightcaller.id("blight_burst"), Look.ROT,
+            Blightcaller.id("blight_burst"), Look.SLIME,
             Blightcaller.id("pestilence"), Look.SPORE);
 
     private static final long VIOLET = 0x6F5BE8FFL;
@@ -61,6 +69,9 @@ public final class CastFx {
     static final float DRIPS = 1.05F;
     static final float SMOKE = 0.375F;
     static final float SPORES = 1.8F;
+    static final float SLIME_DROPS = 1.4F;
+    /** Spell Engine's violet skull (by its id, as the spell files name it). */
+    private static final ResourceLocation MAGIC_SKULL = ResourceLocation.fromNamespaceAndPath("spell_engine", "magic_skull");
     /** Share of the third person amount in first person. */
     static final float FIRST_PERSON_SHARE = 1.0F / 3.0F;
     /** Rise of every particle in first person with a grimoire (blocks per tick at the start). */
@@ -140,7 +151,10 @@ public final class CastFx {
                             player, partialTick);
                 }
                 if (!firstPerson && chance(random, SKULLS)) {
-                    add(level, BlightcallerParticles.HEX_SKULL.get(), VIOLET, 0.45F, tip, random, 0.006, 0.01, 0.02, false, player, partialTick);
+                    ParticleOptions skull = magicSkull(0.5F);
+                    if (skull != null && !BlightParticle.skipBySetting(level)) {
+                        add(level, skull, tip, random, 0.006, 0.01, 0.02, false, player, partialTick);
+                    }
                 }
             }
             case ROT -> {
@@ -161,6 +175,12 @@ public final class CastFx {
                             partialTick);
                 }
             }
+            case SLIME -> {
+                // slime drops of the ball: they fall; with the grimoire in first person they are thrown up into the picture
+                if (chance(random, SLIME_DROPS * share) && !BlightParticle.skipBySetting(level)) {
+                    add(level, ParticleTypes.ITEM_SLIME, tip, random, 0.02, 0.0 + up, 0.03 + up, firstPerson, player, partialTick);
+                }
+            }
             case SPORE -> {
                 if (chance(random, SPORES * share)) {
                     add(level, BlightcallerParticles.SPORE.get(), SPORE, 1.1F * scale, tip, random, 0.012, -0.004 + up, 0.008 + up, firstPerson,
@@ -175,9 +195,28 @@ public final class CastFx {
         return whole > 0 || random.nextFloat() < perTick - whole;
     }
 
-    /** One particle a little around the tip, moving sideways by up to {@code side} and upwards by {@code upMin..upMax}. */
+    /** Spell Engine's magic skull in our violet, floating (as the cast particles of the spell files before 14B1), or null. */
+    @Nullable
+    private static ParticleOptions magicSkull(float scale) {
+        if (!(BuiltInRegistries.PARTICLE_TYPE.get(MAGIC_SKULL) instanceof ParticleGroupType type)) {
+            return null;
+        }
+        ParticleGroup.Appearance look = new ParticleGroup.Appearance();
+        look.color = VIOLET;
+        look.scale = scale;
+        look.motion = ParticleGroup.Motion.FLOAT;
+        return type.spawnable(look, null);
+    }
+
+    /** One of our particles a little around the tip, moving sideways by up to {@code side} and upwards by {@code upMin..upMax}. */
     private static void add(ClientLevel level, BlightParticleType type, long color, float scale, Vec3 tip, RandomSource random, double side,
                             double upMin, double upMax, boolean firstPerson, Player player, float partialTick) {
+        add(level, type.with(color, scale, null), tip, random, side, upMin, upMax, firstPerson, player, partialTick);
+    }
+
+    /** One particle a little around the tip (our own particles thin out with the particle setting themselves, the others before). */
+    private static void add(ClientLevel level, ParticleOptions options, Vec3 tip, RandomSource random, double side, double upMin, double upMax,
+                            boolean firstPerson, Player player, float partialTick) {
         double j = firstPerson ? 0.015 : 0.04;
         Vec3 at = tip.add((random.nextDouble() - 0.5) * 2 * j, (random.nextDouble() - 0.5) * 2 * j, (random.nextDouble() - 0.5) * 2 * j);
         if (firstPerson) {
@@ -192,7 +231,7 @@ public final class CastFx {
         double vx = (random.nextDouble() - 0.5) * 2 * side;
         double vz = (random.nextDouble() - 0.5) * 2 * side;
         double vy = upMin + random.nextDouble() * (upMax - upMin);
-        level.addParticle(type.with(color, scale, null), true, at.x, at.y, at.z, vx, vy, vz);
+        level.addParticle(options, true, at.x, at.y, at.z, vx, vy, vz);
         spawned++;
     }
 }

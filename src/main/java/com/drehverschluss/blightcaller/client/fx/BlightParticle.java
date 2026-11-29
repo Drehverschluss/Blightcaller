@@ -21,8 +21,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Blightcaller's own particle set (phase 14A; burning skull and new spores 14B1): rot smoke, rot drip, spore, hex ember, hex
- * skull, burning skull and rune. One class, the
+ * Blightcaller's own particle set (phase 14A; burning skull and new spores 14B1; soul shred 14B1.1): rot smoke, rot drip,
+ * spore, hex ember, hex skull, burning skull, rune and soul shred. One class, the
  * behaviour per {@link Kind}. Textures from {@code Konzept/Werkzeuge/gen_14a_particles.py} (runes from PixelLab), sprite
  * lists in {@code assets/blightcaller/particles/}.
  * <ul>
@@ -43,7 +43,11 @@ import org.joml.Vector3f;
  *     skull fully tinted in the colour and glowing (the eyes a lighter violet), then it fades (user's choice at the halt of
  *     14B1, over Spell Engine's skull as the end picture and a soft blend).</li>
  *     <li><b>Drips with momentum:</b> with the motion BURST a drip does not hang but flies outwards and falls (Soul Rot's hit).</li>
+ *     <li><b>Soul shred</b> (14B1.1, Soul Rend's sign on the mob): a pale shred of soul without a face (chosen by the user over
+ *     the vanilla soul faces, which looked like Soulburn's sculk souls); flies off sideways with the speed it is spawned with
+ *     and flutters (bobbing, swinging across its way, flapping).</li>
  * </ul>
+ * Since 14B1.1 the two skulls are not used by any spell (Spell Engine's magic_skull is back), the code stays for later.
  * Client only, created by the providers registered in {@link FxClient}.
  */
 public class BlightParticle extends TextureSheetParticle {
@@ -61,7 +65,7 @@ public class BlightParticle extends TextureSheetParticle {
     static final float BURN_FLAME = 1.0F / 3.0F;
     static final float BURN_FRONT = 0.3F;
     /**
-     * The six kinds. Sizes are the half width of the quad in blocks (Minecraft's quadSize), chosen next to the measured
+     * The kinds. Sizes are the half width of the quad in blocks (Minecraft's quadSize), chosen next to the measured
      * vanilla and Spell Engine particles (phase 14A report). Colours RGBA like Spell Engine.
      */
     public enum Kind {
@@ -77,7 +81,9 @@ public class BlightParticle extends TextureSheetParticle {
         HEX_SKULL(0.13F, 20, 4, 0x6F5BE8FFL, false),
         // like magic_skull at the target (life 17 there; a little longer so the three stages can be seen)
         BURNING_SKULL(0.13F, 24, 2, 0x6F5BE8FFL, true),
-        RUNE(0.13F, 22, 6, -1L, true);
+        RUNE(0.13F, 22, 6, -1L, true),
+        // Soul Rend's sign (14B1.1): a pale shred, a little smaller than the sculk soul (Soulburn's sign)
+        SOUL_SHRED(0.15F, 18, 4, -1L, true);
 
         final float size;
         final int life;
@@ -195,6 +201,13 @@ public class BlightParticle extends TextureSheetParticle {
                 friction = 0.85F;
                 gravity = -0.006F;
             }
+            case SOUL_SHRED -> {
+                // torn loose: flies off sideways with its momentum, slows down, rises a little while it flutters
+                friction = 0.9F;
+                gravity = -0.012F;
+                roll = (random.nextFloat() - 0.5F) * 0.6F;
+                oRoll = roll;
+            }
         }
         ParticleGroup.Motion motion = look != null ? look.motion : null;
         if (kind == Kind.ROT_DRIP || kind == Kind.SPORE) {
@@ -230,6 +243,8 @@ public class BlightParticle extends TextureSheetParticle {
                 setSprite(sprites.get(frame, 4));
             }
             case HEX_EMBER -> setSprite(sprites.get(Mth.clamp((int) (share * 4), 0, 3), 3));
+            // particles/soul_shred.json: four pale shreds, one shape for the whole life
+            case SOUL_SHRED -> setSprite(sprites.get(shape, SMOKE_SHAPES - 1));
             case HEX_SKULL -> {
                 setSprite(sprites.get(0, 1));
                 eyes = sprites.get(1, 1);
@@ -275,6 +290,8 @@ public class BlightParticle extends TextureSheetParticle {
             case RUNE, HEX_SKULL, BURNING_SKULL -> quadSize * Mth.clamp(0.55F + (age + partialTick) * 0.15F, 0.55F, 1.0F);
             // the ember burns down
             case HEX_EMBER -> quadSize * (1.0F - 0.55F * t);
+            // tears loose small, unfolds, shrinks while it flies off
+            case SOUL_SHRED -> quadSize * Mth.clamp(0.5F + (age + partialTick) * 0.15F, 0.5F, 1.0F) * (1.0F - 0.4F * t);
             default -> quadSize;
         };
     }
@@ -325,6 +342,21 @@ public class BlightParticle extends TextureSheetParticle {
             case RUNE -> {
                 float flicker = 0.85F + 0.15F * Mth.sin(wobble + age * 1.3F);
                 alpha = baseAlpha * fade(t, 0.1F, 0.4F) * flicker;
+            }
+            case SOUL_SHRED -> {
+                // fluttering: bobs up and down, swings across its way and flaps (roll)
+                float w = wobble + age * 0.75F;
+                yd += Mth.sin(w) * 0.006F;
+                double len = Math.sqrt(xd * xd + zd * zd);
+                if (len > 1.0E-4) {
+                    double swing = Mth.cos(w * 0.8F) * 0.004;
+                    double sx = -zd / len * swing;
+                    double sz = xd / len * swing;
+                    xd += sx;
+                    zd += sz;
+                }
+                roll = Mth.sin(w) * 0.5F;
+                alpha = baseAlpha * fade(t, 0.12F, 0.45F);
             }
         }
         pickSprites(t);
@@ -483,7 +515,7 @@ public class BlightParticle extends TextureSheetParticle {
     }
 
     /** Thins the particles out like Minecraft's particle setting (Spell Engine spawns them with force). */
-    static boolean skipBySetting(ClientLevel level) {
+    public static boolean skipBySetting(ClientLevel level) {
         ParticleStatus status = Minecraft.getInstance().options.particles().get();
         return switch (status) {
             case ALL -> false;
