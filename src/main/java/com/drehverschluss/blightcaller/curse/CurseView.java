@@ -54,15 +54,27 @@ public record CurseView(List<Line> lines) {
      * @param start     game time the curse was first put on (kept while it is refreshed)
      * @param end       game time its longest entry ends
      * @param casters   one entry per caster
+     * @param deepening how far the strongest entry has grown with Deepening Rot, in quarters of the full bonus (0 = none or no
+     *                  passive, 4 = full; phase 14B2: the sign of the curse grows denser, {@code client.CurseParticles}). In steps,
+     *                  so the view is sent again at most four times while a curse ripens.
      */
-    public record Line(Holder<MobEffect> curse, int amplifier, long start, long end, List<Caster> casters) {
+    public record Line(Holder<MobEffect> curse, int amplifier, long start, long end, List<Caster> casters, int deepening) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Line> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.holderRegistry(Registries.MOB_EFFECT), Line::curse,
                 ByteBufCodecs.VAR_INT, Line::amplifier,
                 ByteBufCodecs.VAR_LONG, Line::start,
                 ByteBufCodecs.VAR_LONG, Line::end,
                 Caster.STREAM_CODEC.apply(ByteBufCodecs.list()), Line::casters,
+                ByteBufCodecs.VAR_INT, Line::deepening,
                 Line::new);
+
+        /** Steps of {@link #deepening}. */
+        public static final int DEEPENING_STEPS = 4;
+
+        /** Share of the full Deepening Rot bonus, 0..1. */
+        public float deepeningShare() {
+            return Math.min(1.0F, Math.max(0, deepening) / (float) DEEPENING_STEPS);
+        }
 
         /** The entry of this player, or {@code null}. */
         @Nullable

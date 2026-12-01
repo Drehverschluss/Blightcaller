@@ -48,7 +48,11 @@ import org.joml.Vector3f;
  *     and flutters (bobbing, swinging across its way, flapping).</li>
  * </ul>
  * Since 14B1.1 the two skulls are not used by any spell (Spell Engine's magic_skull is back), the code stays for later.
- * Client only, created by the providers registered in {@link FxClient}.
+ * <p>
+ * <b>Phase 14B2 (moments):</b> flat particles lying on the ground ({@link #flat}): the rot stain a falling drip of Soul Rot's sign leaves
+ * now and then ({@code ROT_STAIN}), the ground ring of Blight Burst ({@code ROT_RING}, its scale is the radius in blocks) and the rune
+ * circle of Enfeeble (runes laid flat by {@code Moments}). A particle can wait before it moves ({@link #holdThenMove}).
+ * Client only, created by the providers registered in {@link FxClient} or by {@link #spawn} for code that needs these extras.
  */
 public class BlightParticle extends TextureSheetParticle {
     /** Number of smoke shapes; the sprite list is stage-major: all shapes of stage 0, then stage 1, then stage 2. */
@@ -83,7 +87,11 @@ public class BlightParticle extends TextureSheetParticle {
         BURNING_SKULL(0.13F, 24, 2, 0x6F5BE8FFL, true),
         RUNE(0.13F, 22, 6, -1L, true),
         // Soul Rend's sign (14B1.1): a pale shred, a little smaller than the sculk soul (Soulburn's sign)
-        SOUL_SHRED(0.15F, 18, 4, -1L, true);
+        SOUL_SHRED(0.15F, 18, 4, -1L, true),
+        // 14B2: a flat rot stain on the ground where a drip of Soul Rot's sign landed (fades in 1.5 to 2 s)
+        ROT_STAIN(0.24F, 36, 6, 0x4E9A48FFL, false),
+        // 14B2: Blight Burst's flat ground ring (size 1 = one block radius, the spell's scale is its radius); spreads and fades
+        ROT_RING(1.0F, 18, 0, 0x5FBF5AFFL, true);
 
         final float size;
         final int life;
@@ -113,6 +121,24 @@ public class BlightParticle extends TextureSheetParticle {
     private float eyeR = 1.0F;
     private float eyeG = 1.0F;
     private float eyeB = 1.0F;
+    /** Flat on the ground (rot stain, ground ring, runes of Enfeeble's circle; 14B2): drawn as a horizontal quad turned by roll. */
+    private boolean flat;
+    /** Holds still until this age, then moves with the held velocity (runes of Enfeeble's circle, 14B2); 0 = moves at once. */
+    private int hold;
+    private double heldX;
+    private double heldY;
+    private double heldZ;
+    /** A drip of Soul Rot's sign: may leave a rot stain where it lands (14B2). */
+    private boolean stains;
+    /** Set by code right before it spawns a drip that may stain the ground (read and cleared by the constructor). */
+    public static boolean stainNext;
+    /** Share of the landing drips of the sign that leave a stain (sparing: not every drip). */
+    static final float STAIN_CHANCE = 0.22F;
+    /** Rot stains are lit by the world, but at least like this block light (like the faintly glimmering spores). */
+    static final int STAIN_LIGHT = 6;
+    /** Sprite sets of the kinds (for {@link #spawn}). */
+    private static final java.util.EnumMap<Kind, SpriteSet> SPRITES = new java.util.EnumMap<>(Kind.class);
+
     /** Rot drip: ticks it still hangs, -1 while falling, ticks of splash left (counted down from 4) once landed. */
     private int hang;
     private int splash = -1;
@@ -128,7 +154,11 @@ public class BlightParticle extends TextureSheetParticle {
         this.glow = kind == Kind.ROT_DRIP || (kind != Kind.HEX_SKULL && kind != Kind.SPORE && kind != Kind.BURNING_SKULL
                 && (look != null && look.glow != null ? look.glow : kind.glow));
         float scale = look != null && look.scale > 0.0F ? look.scale : 1.0F;
-        this.baseSize = kind.size * scale * (0.85F + random.nextFloat() * 0.3F);
+        // the ground ring keeps its exact size (its scale is the radius of the spell's area)
+        this.baseSize = kind.size * scale * (kind == Kind.ROT_RING ? 1.0F : 0.85F + random.nextFloat() * 0.3F);
+        this.flat = kind == Kind.ROT_STAIN || kind == Kind.ROT_RING;
+        this.stains = kind == Kind.ROT_DRIP && stainNext;
+        stainNext = false;
         this.quadSize = baseSize;
         this.lifetime = Math.max(4, kind.life + random.nextInt(kind.lifeVariance * 2 + 1) - kind.lifeVariance);
         this.spin = (random.nextFloat() - 0.5F) * 0.08F;
@@ -208,9 +238,19 @@ public class BlightParticle extends TextureSheetParticle {
                 roll = (random.nextFloat() - 0.5F) * 0.6F;
                 oRoll = roll;
             }
+            case ROT_STAIN, ROT_RING -> {
+                // lies on the ground, turned at random
+                friction = 0.0F;
+                gravity = 0.0F;
+                xd = yd = zd = 0.0;
+                roll = random.nextFloat() * Mth.TWO_PI;
+                oRoll = roll;
+            }
         }
         ParticleGroup.Motion motion = look != null ? look.motion : null;
-        if (kind == Kind.ROT_DRIP || kind == Kind.SPORE) {
+        if (flat) {
+            // flat particles never move
+        } else if (kind == Kind.ROT_DRIP || kind == Kind.SPORE) {
             // own motion only (the drip's BURST is handled above; spores always drift like pollen)
         } else if (motion == ParticleGroup.Motion.BURST && kind == Kind.BURNING_SKULL) {
             // a burst throws it outwards, but it keeps its whole life for the three stages
@@ -277,6 +317,9 @@ public class BlightParticle extends TextureSheetParticle {
         if (kind == Kind.SPORE) {
             return LightTexture.pack(Math.max(LightTexture.block(world), SPORE_GLIMMER_LIGHT), LightTexture.sky(world));
         }
+        if (kind == Kind.ROT_STAIN) {
+            return LightTexture.pack(Math.max(LightTexture.block(world), STAIN_LIGHT), LightTexture.sky(world));
+        }
         return world;
     }
 
@@ -292,6 +335,10 @@ public class BlightParticle extends TextureSheetParticle {
             case HEX_EMBER -> quadSize * (1.0F - 0.55F * t);
             // tears loose small, unfolds, shrinks while it flies off
             case SOUL_SHRED -> quadSize * Mth.clamp(0.5F + (age + partialTick) * 0.15F, 0.5F, 1.0F) * (1.0F - 0.4F * t);
+            // spreads quickly (first half of its size at once), then stays
+            case ROT_STAIN -> quadSize * Mth.clamp(0.5F + (age + partialTick) * 0.12F, 0.5F, 1.0F);
+            // spreads from a third to the full radius within the first 40 % of its life (ease out)
+            case ROT_RING -> quadSize * (0.35F + 0.65F * (1.0F - (float) Math.pow(1.0F - Math.min(1.0F, t / 0.4F), 2.0)));
             default -> quadSize;
         };
     }
@@ -358,8 +405,21 @@ public class BlightParticle extends TextureSheetParticle {
                 roll = Mth.sin(w) * 0.5F;
                 alpha = baseAlpha * fade(t, 0.12F, 0.45F);
             }
+            case ROT_STAIN -> alpha = baseAlpha * fade(t, 0.06F, 0.6F) * 0.8F;
+            case ROT_RING -> alpha = baseAlpha * fade(t, 0.05F, 0.6F) * 0.75F;
         }
         pickSprites(t);
+        if (hold > 0) {
+            if (age < hold) {
+                // still: no movement yet
+                return;
+            }
+            if (age == hold) {
+                xd = heldX;
+                yd = heldY;
+                zd = heldZ;
+            }
+        }
         if (kind != Kind.ROT_DRIP) {
             yd -= 0.04 * gravity;
             move(xd, yd, zd);
@@ -394,6 +454,11 @@ public class BlightParticle extends TextureSheetParticle {
             if (onGround) {
                 splash = 4;
                 lifetime = Math.max(lifetime, age + 5);
+                if (stains && random.nextFloat() < STAIN_CHANCE) {
+                    // a flat green stain where it landed (14B2), a hair above the ground (no flicker between stains)
+                    level.addParticle(com.drehverschluss.blightcaller.fx.BlightcallerParticles.ROT_STAIN.get().with(-1L, 1.0F, false), true,
+                            x, y + 0.012 + random.nextFloat() * 0.006, z, 0.0, 0.0, 0.0);
+                }
             }
         }
         pickSprites(t);
@@ -415,6 +480,10 @@ public class BlightParticle extends TextureSheetParticle {
      */
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
+        if (flat) {
+            renderFlat(buffer, camera, partialTicks);
+            return;
+        }
         if (kind != Kind.HEX_SKULL && kind != Kind.BURNING_SKULL) {
             super.render(buffer, camera, partialTicks);
             return;
@@ -512,6 +581,83 @@ public class BlightParticle extends TextureSheetParticle {
                                float v, float r, float g, float b, float a, int light) {
         Vector3f p = new Vector3f(ox, oy, 0.0F).rotate(q).mul(size).add(x, y, z);
         buffer.addVertex(p.x(), p.y(), p.z()).setUv(u, v).setColor(r, g, b, a).setLight(light);
+    }
+
+    /**
+     * A flat particle (14B2): a horizontal quad at its position, turned by its roll, written in both windings so it is seen whatever
+     * the face culling (own render like the skulls, so Sodium's quad writer does not turn it to the camera).
+     */
+    private void renderFlat(VertexConsumer buffer, Camera camera, float partialTicks) {
+        Vec3 cam = camera.getPosition();
+        float x = (float) (Mth.lerp(partialTicks, xo, this.x) - cam.x());
+        // a hair above the ground (the ground ring is spawned exactly on it and would fight with the floor)
+        float y = (float) (Mth.lerp(partialTicks, yo, this.y) - cam.y()) + (kind == Kind.ROT_RING ? 0.03F : 0.0F);
+        float z = (float) (Mth.lerp(partialTicks, zo, this.z) - cam.z());
+        float size = getQuadSize(partialTicks);
+        float r = Mth.lerp(partialTicks, oRoll, roll);
+        float c = Mth.cos(r) * size;
+        float s = Mth.sin(r) * size;
+        int light = getLightColor(partialTicks);
+        float u0 = getU0();
+        float u1 = getU1();
+        float v0 = getV0();
+        float v1 = getV1();
+        // corners (-1,-1), (-1,1), (1,1), (1,-1) turned by the roll
+        float[][] k = {{-c + s, -s - c}, {-c - s, -s + c}, {c - s, s + c}, {c + s, s - c}};
+        float[][] uv = {{u0, v1}, {u0, v0}, {u1, v0}, {u1, v1}};
+        for (int i = 0; i < 4; i++) {
+            buffer.addVertex(x + k[i][0], y, z + k[i][1]).setUv(uv[i][0], uv[i][1]).setColor(rCol, gCol, bCol, alpha).setLight(light);
+        }
+        for (int i = 3; i >= 0; i--) {
+            buffer.addVertex(x + k[i][0], y, z + k[i][1]).setUv(uv[i][0], uv[i][1]).setColor(rCol, gCol, bCol, alpha).setLight(light);
+        }
+    }
+
+    /** Lays the particle flat on the ground, turned by {@code turn} (radians). Call right after spawning. */
+    public BlightParticle flat(float turn) {
+        flat = true;
+        roll = turn;
+        oRoll = turn;
+        xd = yd = zd = 0.0;
+        return this;
+    }
+
+    /** The particle stays still until {@code ticks}, then moves with this velocity; it lives {@code rest} ticks more. */
+    public BlightParticle holdThenMove(int ticks, double vx, double vy, double vz, int rest) {
+        hold = Math.max(1, ticks);
+        heldX = vx;
+        heldY = vy;
+        heldZ = vz;
+        xd = yd = zd = 0.0;
+        lifetime = hold + rest;
+        return this;
+    }
+
+    /**
+     * Spawns a particle of a kind directly (14B2 moments: flat runes, held movement), with the particle setting applied like the
+     * provider. Null if the setting skipped it or the kind's sprites are not loaded.
+     */
+    @Nullable
+    public static BlightParticle spawn(ClientLevel level, Kind kind, double x, double y, double z, double vx, double vy, double vz,
+                                       long rgba, float scale, @Nullable Boolean glow, @Nullable ParticleGroup.Motion motion) {
+        SpriteSet sprites = SPRITES.get(kind);
+        if (sprites == null || skipBySetting(level)) {
+            return null;
+        }
+        ParticleGroup.Appearance look = new ParticleGroup.Appearance();
+        look.color = rgba;
+        look.scale = scale;
+        look.glow = glow;
+        look.motion = motion;
+        BlightParticle p = new BlightParticle(level, x, y, z, vx, vy, vz, kind, sprites, look);
+        Minecraft.getInstance().particleEngine.add(p);
+        return p;
+    }
+
+    /** The provider of a kind, remembering its sprites for {@link #spawn} (registered in {@link FxClient}). */
+    public static Provider provider(Kind kind, SpriteSet sprites) {
+        SPRITES.put(kind, sprites);
+        return new Provider(kind, sprites);
     }
 
     /** Thins the particles out like Minecraft's particle setting (Spell Engine spawns them with force). */

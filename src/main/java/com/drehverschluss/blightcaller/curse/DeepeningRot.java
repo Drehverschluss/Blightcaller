@@ -32,6 +32,26 @@ public final class DeepeningRot {
         return Math.min(values[1], values[0] * (number - 1));
     }
 
+    /**
+     * The bonus of the last tick this entry dealt in quarters of the caster's full bonus (0..{@link CurseView.Line#DEEPENING_STEPS}),
+     * for the client view (phase 14B2: the sign of the curse grows denser). 0 for offline casters and without the passive.
+     */
+    public static int viewStep(net.minecraft.server.level.ServerLevel level, CurseEntry entry) {
+        if (entry.ticks <= 1 || entry.caster == null) {
+            return 0;
+        }
+        LivingEntity caster = CurseDamage.resolveCaster(level, entry.caster);
+        if (!(caster instanceof Player player)) {
+            return 0;
+        }
+        double[] values = SkillMarkers.passiveValues(player, SkillMarkers.DEEPENING_ROT);
+        if (values == null || values.length < 2 || values[1] <= 0.0) {
+            return 0;
+        }
+        double share = bonus(caster, entry.ticks) / values[1];
+        return (int) Math.max(0, Math.min(CurseView.Line.DEEPENING_STEPS, Math.round(share * CurseView.Line.DEEPENING_STEPS)));
+    }
+
     /** The bonus of the last tick this entry dealt (for Jade), 0 without the passive. */
     public static double currentBonus(@Nullable LivingEntity caster, CurseEntry entry) {
         return bonus(caster, entry.ticks);

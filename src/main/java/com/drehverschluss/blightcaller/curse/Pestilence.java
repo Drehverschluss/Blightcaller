@@ -1,6 +1,7 @@
 package com.drehverschluss.blightcaller.curse;
 
 import com.drehverschluss.blightcaller.Blightcaller;
+import com.drehverschluss.blightcaller.fx.MomentPackets;
 import com.drehverschluss.blightcaller.config.BlightcallerConfig;
 import java.util.HashMap;
 import java.util.List;
@@ -8,8 +9,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -28,7 +27,6 @@ import net.spell_engine.internals.SpellModifiers;
 import net.spell_engine.internals.target.EntityRelations;
 import net.spell_engine.internals.target.SpellTarget;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 /**
  * Spreading of Pestilence (concept 5, decided 20.11.): every {@code spread_interval} ticks each carrier passes a copy of
@@ -48,12 +46,6 @@ import org.joml.Vector3f;
  * players, never tamed pets, never the caster. If the caster is not online, only monsters ({@link Enemy}).
  */
 public final class Pestilence {
-    /** Height of the arc drawn from the old to the new carrier, in blocks. */
-    private static final double ARC_HEIGHT = 1.2;
-    private static final int ARC_POINTS = 16;
-    /** Bright yellow green: dust is drawn darker than its colour (the olive of the curse looked brown). */
-    private static final Vector3f ARC_COLOR = new Vector3f(0.85F, 1.0F, 0.3F);
-
     private static final Map<UUID, Chain> CHAINS = new HashMap<>();
 
     /** The carrier budget of one cast. */
@@ -268,17 +260,14 @@ public final class Pestilence {
         return e instanceof Enemy;
     }
 
-    /** A short arc of sickly spores from the old to the new carrier, a puff at the new one and a wet sound. */
+    /**
+     * The jump to the new carrier: the client draws a small swarm of spores flying from the old to the new carrier and wrapping it
+     * for a moment ({@code client.fx.Moments}, phase 14B2; until then an arc of dust and vanilla sneeze particles); the wet sound
+     * stays here.
+     */
     private static void effects(ServerLevel level, LivingEntity from, LivingEntity to) {
-        Vec3 a = from.position().add(0.0, from.getBbHeight() * 0.6, 0.0);
+        MomentPackets.sendSwarm(from, to);
         Vec3 b = to.position().add(0.0, to.getBbHeight() * 0.6, 0.0);
-        DustParticleOptions dust = new DustParticleOptions(ARC_COLOR, 1.6F);
-        for (int i = 0; i <= ARC_POINTS; i++) {
-            double t = i / (double) ARC_POINTS;
-            Vec3 p = a.lerp(b, t).add(0.0, ARC_HEIGHT * 4.0 * t * (1.0 - t), 0.0);
-            level.sendParticles(dust, p.x, p.y, p.z, 2, 0.04, 0.04, 0.04, 0.0);
-        }
-        level.sendParticles(ParticleTypes.SNEEZE, b.x, b.y, b.z, 10, 0.25, 0.3, 0.25, 0.02);
         level.playSound(null, b.x, b.y, b.z, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.PLAYERS, 1.0F, 0.6F);
     }
 

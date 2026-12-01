@@ -52,19 +52,23 @@ public final class FxClient {
     private static void onRegisterParticles(RegisterParticleProvidersEvent event) {
         event.registerSpecial(BlightcallerParticles.GRAVE_WAVE.get(), new GraveWaveParticle.Provider());
         // own particle set (phase 14A)
-        event.registerSpriteSet(BlightcallerParticles.ROT_SMOKE.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.ROT_SMOKE, s));
-        event.registerSpriteSet(BlightcallerParticles.ROT_DRIP.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.ROT_DRIP, s));
-        event.registerSpriteSet(BlightcallerParticles.SPORE.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.SPORE, s));
-        event.registerSpriteSet(BlightcallerParticles.HEX_EMBER.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.HEX_EMBER, s));
-        event.registerSpriteSet(BlightcallerParticles.HEX_SKULL.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.HEX_SKULL, s));
-        event.registerSpriteSet(BlightcallerParticles.RUNE.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.RUNE, s));
-        event.registerSpriteSet(BlightcallerParticles.BURNING_SKULL.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.BURNING_SKULL, s));
-        event.registerSpriteSet(BlightcallerParticles.SOUL_SHRED.get(), s -> new BlightParticle.Provider(BlightParticle.Kind.SOUL_SHRED, s));
+        event.registerSpriteSet(BlightcallerParticles.ROT_SMOKE.get(), s -> BlightParticle.provider(BlightParticle.Kind.ROT_SMOKE, s));
+        event.registerSpriteSet(BlightcallerParticles.ROT_DRIP.get(), s -> BlightParticle.provider(BlightParticle.Kind.ROT_DRIP, s));
+        event.registerSpriteSet(BlightcallerParticles.SPORE.get(), s -> BlightParticle.provider(BlightParticle.Kind.SPORE, s));
+        event.registerSpriteSet(BlightcallerParticles.HEX_EMBER.get(), s -> BlightParticle.provider(BlightParticle.Kind.HEX_EMBER, s));
+        event.registerSpriteSet(BlightcallerParticles.HEX_SKULL.get(), s -> BlightParticle.provider(BlightParticle.Kind.HEX_SKULL, s));
+        event.registerSpriteSet(BlightcallerParticles.RUNE.get(), s -> BlightParticle.provider(BlightParticle.Kind.RUNE, s));
+        event.registerSpriteSet(BlightcallerParticles.BURNING_SKULL.get(), s -> BlightParticle.provider(BlightParticle.Kind.BURNING_SKULL, s));
+        event.registerSpriteSet(BlightcallerParticles.SOUL_SHRED.get(), s -> BlightParticle.provider(BlightParticle.Kind.SOUL_SHRED, s));
+        // 14B2: flat rot stain and Blight Burst's ground ring
+        event.registerSpriteSet(BlightcallerParticles.ROT_STAIN.get(), s -> BlightParticle.provider(BlightParticle.Kind.ROT_STAIN, s));
+        event.registerSpriteSet(BlightcallerParticles.ROT_RING.get(), s -> BlightParticle.provider(BlightParticle.Kind.ROT_RING, s));
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
         try {
             CurseParticles.clientTick();
+            Moments.clientTick();
             DrainSoulBeam.tick();
             BlightBurstFx.tick();
         } catch (Exception e) {
@@ -73,11 +77,17 @@ public final class FxClient {
     }
 
     private static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof LivingEntity living) || !living.level().isClientSide() || !living.isAlive()) {
+        if (!(event.getEntity() instanceof LivingEntity living) || !living.level().isClientSide()) {
             return;
         }
         CurseView view = CurseView.of(living).orElse(null);
-        if (view == null || view.lines().isEmpty()) {
+        try {
+            // moments from the curse view (phase 14B2): new curses, curse level 3, death; also while the mob dies
+            Moments.entityTick(living, view);
+        } catch (Exception e) {
+            warn(e);
+        }
+        if (!living.isAlive() || view == null || view.lines().isEmpty()) {
             return;
         }
         try {
@@ -113,6 +123,7 @@ public final class FxClient {
             GravebindChains.render(base, cam, event.getFrustum(), buffers, partialTick);
             DrainSoulBeam.render(base, cam, camera, event.getProjectionMatrix(), buffers, partialTick);
             BlightBurstFx.render(base, cam, camera, event.getFrustum(), buffers, partialTick);
+            Moments.render(base, cam, buffers, partialTick);
             CastFx.render(camera, event.getProjectionMatrix(), partialTick);
             CurseDisplay.renderLevel(base, cam, event.getFrustum(), buffers, partialTick, true);
         } catch (Exception e) {

@@ -47,6 +47,13 @@ public final class BlightcallerParticles {
      * of Drain Soul's shreds, which follow the strands instead).
      */
     public static final DeferredHolder<ParticleType<?>, BlightParticleType> SOUL_SHRED = PARTICLES.register("soul_shred", BlightParticleType::new);
+    /** Rot stain (14B2): a flat green stain on the ground where a drip of Soul Rot's sign landed, fades in 1.5 to 2 seconds. */
+    public static final DeferredHolder<ParticleType<?>, BlightParticleType> ROT_STAIN = PARTICLES.register("rot_stain", BlightParticleType::new);
+    /**
+     * Rot ring (14B2): Blight Burst's flat green ground ring (instead of Spell Engine's area_effect_293); its scale is the radius in
+     * blocks. Spreads quickly and fades, no curse sign in it.
+     */
+    public static final DeferredHolder<ParticleType<?>, BlightParticleType> ROT_RING = PARTICLES.register("rot_ring", BlightParticleType::new);
 
     private BlightcallerParticles() {}
 

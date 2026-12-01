@@ -32,6 +32,8 @@ public class BlightcallerClient {
         SkillNodeTooltips.register();
         com.drehverschluss.blightcaller.fx.GraveWave.setClientHandler(p -> com.drehverschluss.blightcaller.client.fx.GravebindChains
                 .addWave(p.x(), p.y(), p.z(), p.radius()));
+        com.drehverschluss.blightcaller.fx.MomentPackets.setClientHandlers(com.drehverschluss.blightcaller.client.fx.Moments::onRites,
+                com.drehverschluss.blightcaller.client.fx.Moments::onSwarm);
         ClassLockClient.init();
         if (SkillTab.enabled()) {
             SkillTreeClient.init();

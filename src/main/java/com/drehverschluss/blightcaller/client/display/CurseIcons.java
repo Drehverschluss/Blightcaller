@@ -60,6 +60,12 @@ final class CurseIcons {
     record Seen(long frame, boolean name, @Nullable HealthBarsView.LevelBar bar) {}
 
     private static final Map<Integer, Seen> SEEN = new HashMap<>();
+    /** The icons each mob showed in the last frame (for the implosion of Last Rites, phase 14B2). */
+    private static Map<Integer, List<CurseLines.Shown>> lastShownBy = new HashMap<>();
+    /** Mobs whose icons are being drawn into them (Last Rites): start tick and the icons they showed. */
+    private record Implosion(long start, List<CurseLines.Shown> shown) {}
+
+    private static final Map<Integer, Implosion> IMPLODING = new HashMap<>();
     /** Mobs with icons in the last frame and seconds drawn in it (probe, report). */
     static int lastShown;
     static int lastSeconds;
@@ -67,8 +73,16 @@ final class CurseIcons {
     private CurseIcons() {}
 
     /** Lowest priority: after Health Bars, Dynamic Difficulty and the others have decided about the name tag. */
+    /** Last Rites on this mob: its icons as last drawn are drawn into it ({@link com.drehverschluss.blightcaller.client.fx.Moments}). */
+    static void implode(int entityId, long tick) {
+        List<CurseLines.Shown> shown = lastShownBy.get(entityId);
+        if (shown != null && !shown.isEmpty() && IMPLODING.size() < 128) {
+            IMPLODING.put(entityId, new Implosion(tick, shown));
+        }
+    }
+
     static void onNameTag(RenderNameTagEvent event, long frame, @Nullable HealthBarsView healthBars) {
-        if (!(event.getEntity() instanceof LivingEntity living) || CurseLines.view(living) == null) {
+        if (!(event.getEntity() instanceof LivingEntity living) || CurseLines.view(living) == null && !IMPLODING.containsKey(living.getId())) {
             return;
         }
         EntityRenderer<?> renderer = event.getEntityRenderer();
@@ -98,8 +112,18 @@ final class CurseIcons {
         long tick = level.getGameTime();
         float now = tick + partialTick;
         List<Placed> placed = new ArrayList<>();
+        Map<Integer, List<CurseLines.Shown>> shownBy = new HashMap<>();
+        IMPLODING.values().removeIf(i -> now - i.start() >= com.drehverschluss.blightcaller.client.fx.Moments.IMPLODE_TICKS || now < i.start());
         for (Map.Entry<Integer, Seen> e : SEEN.entrySet()) {
-            if (e.getValue().frame() != frame || !(level.getEntity(e.getKey()) instanceof LivingEntity living) || !living.isAlive()) {
+            Implosion implosion = IMPLODING.get(e.getKey());
+            if (e.getValue().frame() != frame || !(level.getEntity(e.getKey()) instanceof LivingEntity living)
+                    || !living.isAlive() && implosion == null) {
+                continue;
+            }
+            if (implosion != null) {
+                // Last Rites: the icons it showed are drawn into the mob (ease in), smaller and fainter
+                float k = Mth.clamp((now - implosion.start()) / com.drehverschluss.blightcaller.client.fx.Moments.IMPLODE_TICKS, 0.0F, 1.0F);
+                placed.add(place(base, cam, partialTick, living, e.getValue(), implosion.shown(), k));
                 continue;
             }
             CurseView view = CurseLines.view(living);
@@ -114,9 +138,11 @@ final class CurseIcons {
             }
             List<CurseLines.Shown> shown = CurseLines.shown(view, me, tick);
             if (!shown.isEmpty()) {
-                placed.add(place(base, cam, partialTick, living, e.getValue(), shown));
+                placed.add(place(base, cam, partialTick, living, e.getValue(), shown, 0.0F));
+                shownBy.put(living.getId(), shown);
             }
         }
+        lastShownBy = shownBy;
         lastShown = placed.size();
         if (placed.isEmpty()) {
             return;
@@ -126,19 +152,19 @@ final class CurseIcons {
             // tiles: every frame, then every tile, then the seconds on top
             VertexConsumer frames = buffers.getBuffer(FxRenderTypes.FLAT);
             for (Placed p : placed) {
-                p.each((s, x, y, size) -> CursePainter.frame(frames, p.matrix(), s, x, y, size, now, 1.0F));
+                p.each((s, x, y, size) -> CursePainter.frame(frames, p.matrix(), s, x, y, size, now, p.opacity()));
             }
             buffers.endBatch(FxRenderTypes.FLAT);
             VertexConsumer tiles = buffers.getBuffer(FxRenderTypes.ICON);
             for (Placed p : placed) {
-                p.each((s, x, y, size) -> CursePainter.tile(tiles, p.matrix(), s, x, y, size, now, 1.0F));
+                p.each((s, x, y, size) -> CursePainter.tile(tiles, p.matrix(), s, x, y, size, now, p.opacity()));
             }
             buffers.endBatch(FxRenderTypes.ICON);
             if (BlightcallerClientConfig.curseIconSeconds()) {
                 Font font = mc.font;
                 for (Placed p : placed) {
                     p.each((s, x, y, size) -> {
-                        if (CursePainter.seconds(font, buffers, p.matrix(), s, x, y, size, now, 1.0F, p.pixelsPerUnit())) {
+                        if (p.opacity() >= 1.0F && CursePainter.seconds(font, buffers, p.matrix(), s, x, y, size, now, 1.0F, p.pixelsPerUnit())) {
                             lastSeconds++;
                         }
                     });
@@ -150,24 +176,25 @@ final class CurseIcons {
         // symbols: first every ring, then every dark edge, then every symbol
         VertexConsumer flat = buffers.getBuffer(FxRenderTypes.FLAT);
         for (Placed p : placed) {
-            p.each((s, x, y, size) -> CursePainter.rings(flat, p.matrix(), s, x, y, size, now, 1.0F));
+            p.each((s, x, y, size) -> CursePainter.rings(flat, p.matrix(), s, x, y, size, now, p.opacity()));
         }
         buffers.endBatch(FxRenderTypes.FLAT);
         // the dark edges in their own batch first (the batch is sorted by distance), then the icons on top
         VertexConsumer edges = buffers.getBuffer(FxRenderTypes.ICON);
         for (Placed p : placed) {
-            p.each((s, x, y, size) -> CursePainter.edge(edges, p.matrix(), s, x, y, size, now, 1.0F, simple));
+            p.each((s, x, y, size) -> CursePainter.edge(edges, p.matrix(), s, x, y, size, now, p.opacity(), simple));
         }
         buffers.endBatch(FxRenderTypes.ICON);
         VertexConsumer icons = buffers.getBuffer(FxRenderTypes.ICON);
         for (Placed p : placed) {
-            p.each((s, x, y, size) -> CursePainter.icon(icons, p.matrix(), s, x, y, size, now, 1.0F, simple));
+            p.each((s, x, y, size) -> CursePainter.icon(icons, p.matrix(), s, x, y, size, now, p.opacity(), simple));
         }
         buffers.endBatch(FxRenderTypes.ICON);
     }
 
     /** Where the icons of one mob go: the camera facing matrix and the row in its units. */
-    private record Placed(Matrix4f matrix, List<CurseLines.Shown> shown, float x0, float cy, float size, float step, float pixelsPerUnit) {
+    private record Placed(Matrix4f matrix, List<CurseLines.Shown> shown, float x0, float cy, float size, float step, float pixelsPerUnit,
+                          float opacity) {
         void each(Cell cell) {
             float x = x0;
             for (CurseLines.Shown s : shown) {
@@ -181,8 +208,9 @@ final class CurseIcons {
         void at(CurseLines.Shown shown, float x, float y, float size);
     }
 
+    /** {@code implode}: 0 = in place, up to 1 = drawn into the middle of the mob (Last Rites, phase 14B2). */
     private static Placed place(PoseStack.Pose base, Vec3 cam, float partialTick, LivingEntity living, Seen seen,
-                                List<CurseLines.Shown> shown) {
+                                List<CurseLines.Shown> shown, float implode) {
         Minecraft mc = Minecraft.getInstance();
         EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
         EntityRenderer<? super LivingEntity> renderer = dispatcher.getRenderer(living);
@@ -192,6 +220,10 @@ final class CurseIcons {
             attachment = new Vec3(0.0, living.getBbHeight(), 0.0);
         }
         Vec3 at = lerp(living, partialTick).subtract(cam).add(offset).add(attachment).add(0.0, 0.5, 0.0);
+        if (implode > 0.0F) {
+            Vec3 middle = lerp(living, partialTick).subtract(cam).add(offset).add(0.0, living.getBbHeight() * 0.55, 0.0);
+            at = at.lerp(middle, implode * implode);
+        }
         PoseStack pose = new PoseStack();
         pose.last().pose().set(base.pose());
         pose.last().normal().set(base.normal());
@@ -230,13 +262,17 @@ final class CurseIcons {
             cell *= shrink;
             width = maxWidth;
         }
+        if (implode > 0.0F) {
+            // the row shrinks to its middle while it falls into the mob
+            unit *= 1.0F - 0.8F * implode;
+        }
         pose.scale(unit, -unit, unit);
         // screen pixels per unit at this distance (for the seconds: hidden while their digits would be too small to read)
         double distance = Math.max(0.05, at.length());
         double fov = Math.toRadians(mc.options.fov().get());
         float pixelsPerUnit = (float) (unit * mc.getWindow().getHeight() / (2.0 * distance * Math.tan(fov * 0.5)));
         return new Placed(new Matrix4f(pose.last().pose()), shown, -width * 0.5F + cell * 0.5F, bottom - cell * 0.5F, size, cell + gap,
-                pixelsPerUnit);
+                pixelsPerUnit, implode > 0.0F ? 1.0F - 0.6F * implode * implode : 1.0F);
     }
 
     private static Vec3 lerp(Entity e, float partialTick) {

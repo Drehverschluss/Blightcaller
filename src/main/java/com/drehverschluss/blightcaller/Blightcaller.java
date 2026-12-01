@@ -68,6 +68,8 @@ public class Blightcaller {
         modEventBus.addListener(RegisterPayloadHandlersEvent.class, ClassLockPayload::register);
         modEventBus.addListener(RegisterPayloadHandlersEvent.class, com.drehverschluss.blightcaller.fx.GraveWave::register);
         com.drehverschluss.blightcaller.fx.GraveWave.init();
+        // moments of phase 14B2 the client cannot see in the curse view (Last Rites per target, Pestilence jumps)
+        modEventBus.addListener(RegisterPayloadHandlersEvent.class, com.drehverschluss.blightcaller.fx.MomentPackets::register);
         if (SkillTab.enabled()) {
             // Blightcaller skill tab and branch: built-in data pack, respec, class lock (Skill Tree classes only behind this check)
             modEventBus.addListener(AddPackFindersEvent.class, SkillTreePack::onAddPackFinders);

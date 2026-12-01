@@ -101,10 +101,12 @@ public final class CurseParticles {
         long t = level.getGameTime() + living.getId();
         for (CurseView.Line line : view.lines()) {
             MobEffect curse = line.curse().value();
+            // Deepening Rot (phase 14B2): the sign of a curse with damage grows denser, up to about twice at the full bonus
+            float dense = 1.0F + line.deepeningShare();
             if (curse == CurseEffects.SOULBURN.value()) {
-                soulburn(level, living, random);
+                soulburn(level, living, random, dense);
             } else if (curse == CurseEffects.SOUL_ROT.value()) {
-                if (t % 4 == 0) {
+                if (due(t, 0, dense, random)) {
                     soulRot(level, living, random);
                 }
             } else if (curse == CurseEffects.ENFEEBLE.value()) {
@@ -116,7 +118,7 @@ public final class CurseParticles {
                     soulRend(level, living, random);
                 }
             } else if (curse == CurseEffects.PESTILENCE.value()) {
-                if (t % 4 == 2) {
+                if (due(t, 2, dense, random)) {
                     pestilence(level, living, random);
                 }
             }
@@ -124,8 +126,17 @@ public final class CurseParticles {
         }
     }
 
+    /**
+     * Every fourth tick (at {@code phase}), and with Deepening Rot ({@code dense} above 1) in between with the chance of the rest:
+     * twice as often at the full bonus.
+     */
+    private static boolean due(long t, int phase, float dense, RandomSource random) {
+        long k = t % 4;
+        return k == phase || dense > 1.0F && k == (phase + 2) % 4 && random.nextFloat() < dense - 1.0F;
+    }
+
     /** Sculk souls rising calmly from the middle of the body (just outside it) to just below the curse icons; fewer on a group. */
-    private static void soulburn(ClientLevel level, LivingEntity living, RandomSource random) {
+    private static void soulburn(ClientLevel level, LivingEntity living, RandomSource random, float dense) {
         Vec3 at = living.position();
         int neighbours = 0;
         for (Vec3 other : burnedLast) {
@@ -139,7 +150,7 @@ public final class CurseParticles {
         if (burnedNow.size() < MAX_BURNED) {
             burnedNow.add(at);
         }
-        float chance = SOULS_PER_TICK * Math.max(GROUP_MIN_SHARE, 1.0F / (1.0F + GROUP_THINNING * neighbours));
+        float chance = SOULS_PER_TICK * dense * Math.max(GROUP_MIN_SHARE, 1.0F / (1.0F + GROUP_THINNING * neighbours));
         if (random.nextFloat() >= chance || BlightParticle.skipBySetting(level)) {
             return;
         }
@@ -161,7 +172,10 @@ public final class CurseParticles {
         BlightParticleType drip = BlightcallerParticles.ROT_DRIP.get();
         for (int n = 0; n < 3; n++) {
             Vec3 p = around(living, random, w * 0.5F, h * (0.62F + random.nextFloat() * 0.25F));
+            // a landing drip of the sign may leave a flat stain on the ground (phase 14B2, BlightParticle.STAIN_CHANCE)
+            BlightParticle.stainNext = true;
             add(level, drip.with(ROT_GREEN, 1.8F, true), p.x, p.y, p.z, 0.0, 0.0, 0.0);
+            BlightParticle.stainNext = false;
         }
         Vec3 p = around(living, random, w * 0.45F, h * (0.35F + random.nextFloat() * 0.25F));
         add(level, BlightcallerParticles.ROT_SMOKE.get().with(ROT_GREEN_SOFT, 0.7F, true, ParticleGroup.Motion.DECELERATE),

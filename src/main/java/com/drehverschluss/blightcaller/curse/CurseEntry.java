@@ -86,6 +86,8 @@ public final class CurseEntry {
      * Migration keeps the ring where it was). -1 = none.
      */
     public long viewSince = -1;
+    /** Client view only, not saved: the Deepening Rot step last sent for this entry ({@link CurseView.Line#deepening}). */
+    public int viewDeepening;
 
     public CurseEntry(@Nullable UUID caster, double power, double factor, boolean critical, double criticalDamage,
                       long nextTick, double end, int jumps, @Nullable UUID chain, int ticks, boolean transferred) {

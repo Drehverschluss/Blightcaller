@@ -81,6 +81,14 @@ public final class CurseDisplay {
     }
 
     @Nullable
+    /**
+     * Last Rites detonated the curses of this mob (phase 14B2): its curse icons, as last drawn, are drawn into the mob for a moment
+     * (implosion), whatever the view says now.
+     */
+    public static void implode(int entityId, long tick) {
+        CurseIcons.implode(entityId, tick);
+    }
+
     public static HealthBarsView healthBars() {
         return healthBars;
     }

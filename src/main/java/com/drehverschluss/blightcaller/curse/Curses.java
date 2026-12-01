@@ -50,6 +50,9 @@ import org.jetbrains.annotations.Nullable;
 public final class Curses {
     public static final int MAX_CURSE_LEVEL = 3;
 
+    /** Set by a curse tick when a Deepening Rot step of an entry changed: the client view is sent again (phase 14B2). */
+    private static boolean viewDirty;
+
     /** Game time a curse was first put on a target, for the client view only (not saved: after a restart it is the load time). */
     private static final Map<UUID, Map<ResourceLocation, Long>> STARTS = new HashMap<>();
 
@@ -253,6 +256,7 @@ public final class Curses {
         changed |= data.dropEndedSaps(now);
         int interval = BlightcallerConfig.get(BlightcallerConfig.CURSE_TICK_INTERVAL);
         boolean pestilence = false;
+        viewDirty = false;
         for (ResourceLocation id : List.copyOf(data.all().keySet())) {
             List<CurseEntry> entries = data.entries(id);
             if (entries.isEmpty()) {
@@ -280,6 +284,8 @@ public final class Curses {
         GravebindFlight.tick(entity, data);
         if (changed) {
             finishChange(entity, data);
+        } else if (viewDirty) {
+            syncView(entity, data);
         }
     }
 
@@ -317,6 +323,14 @@ public final class Curses {
             if (damaging && share > 0.0 && entity.isAlive()) {
                 // number of this tick on the target (Deepening Rot): the broken last tick alone counts as the next one
                 CurseDamage.tick(entity, entry, share, full ? entry.ticks : entry.ticks + 1);
+                if (full && entity.level() instanceof ServerLevel level) {
+                    // Deepening Rot shown on the client: only when its step changed (at most four times while the curse ripens)
+                    int step = DeepeningRot.viewStep(level, entry);
+                    if (step != entry.viewDeepening) {
+                        entry.viewDeepening = step;
+                        viewDirty = true;
+                    }
+                }
             }
             if (ends) {
                 entries.remove(entry);
@@ -573,6 +587,7 @@ public final class Curses {
                     continue;
                 }
                 long end = now;
+                int deepening = 0;
                 CurseView.Line oldLine = old == null ? null : old.line(holder.get());
                 List<CurseView.Caster> casters = new ArrayList<>();
                 for (CurseEntry entry : e.getValue()) {
@@ -590,9 +605,13 @@ public final class Curses {
                         }
                     }
                     casters.add(new CurseView.Caster(Optional.ofNullable(entry.caster), since, entry.expires()));
+                    if (dealsDamage(holder.get().value()) && entity.level() instanceof ServerLevel level) {
+                        entry.viewDeepening = DeepeningRot.viewStep(level, entry);
+                        deepening = Math.max(deepening, entry.viewDeepening);
+                    }
                 }
                 long start = starts == null ? now : starts.getOrDefault(e.getKey(), now);
-                lines.add(new CurseView.Line(holder.get(), data.amplifier(e.getKey()), start, end, List.copyOf(casters)));
+                lines.add(new CurseView.Line(holder.get(), data.amplifier(e.getKey()), start, end, List.copyOf(casters), deepening));
             }
         }
         if (lines.isEmpty()) {

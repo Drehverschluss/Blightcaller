@@ -17,9 +17,9 @@
         "visuals": {
           "particles": [
             {
-              "id": "spell_engine:area_effect_293",
+              "id": "blightcaller:rot_ring",
               "appearance": {
-                "color": 1868294297,
+                "color": 1606376140,
                 "scale": 4.5
               },
               "batch": {

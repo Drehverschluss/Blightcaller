@@ -1,6 +1,7 @@
 package com.drehverschluss.blightcaller.curse;
 
 import com.drehverschluss.blightcaller.Blightcaller;
+import com.drehverschluss.blightcaller.fx.MomentPackets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -73,6 +74,14 @@ public final class LastRites {
     private static final java.util.Set<String> BASED = new java.util.HashSet<>();
     /** The one target of the base damage per caster in this game tick (fourth value 1), entity id or -1. */
     private static final java.util.Map<UUID, Integer> SINGLE = new java.util.HashMap<>();
+    /**
+     * Targets hit in this game tick per caster with the curses detonated there (phase 14B2): sent once per cast at the end of the
+     * tick, so the client can draw the implosion and the burst with the signs of exactly these curses ({@link MomentPackets.Rites}).
+     */
+    private static final java.util.Map<UUID, Cast> CASTS = new java.util.LinkedHashMap<>();
+
+    /** The targets of one cast in this tick (insertion order) and their detonated curses. */
+    private record Cast(LivingEntity caster, java.util.Map<Integer, Integer> masks, java.util.Map<Integer, LivingEntity> targets) {}
 
     /** Whether Last Rites of this caster detonated curses on the target in this game tick (Soul Echo). */
     public static boolean detonatedNow(LivingEntity caster, LivingEntity target) {
@@ -85,6 +94,7 @@ public final class LastRites {
     public static void register() {
         register(PLAIN.toString(), new Values(DEFAULT_SECONDS, DEFAULT_FACTOR));
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, event -> {
+            sendCasts();
             DETONATED.clear();
             BASED.clear();
             SINGLE.clear();
@@ -133,6 +143,7 @@ public final class LastRites {
             based = true;
             hurt(living, caster, (float) hit.amount());
             if (living.isDeadOrDying()) {
+                remember(caster, living, 0);
                 return new SpellHandlers.ImpactResult(true, critical);
             }
         }
@@ -156,6 +167,9 @@ public final class LastRites {
             }
         }
         if (detonate.isEmpty()) {
+            if (based) {
+                remember(caster, living, 0);
+            }
             return new SpellHandlers.ImpactResult(based, critical);
         }
         // Coup de Grace on top (target below the health threshold before the hit)
@@ -163,6 +177,7 @@ public final class LastRites {
         double level = levelMultiplier(power, caster, context);
         double amount = sum * level * context.total(spell) * (1.0 + coup);
         DETONATED.put(living.getId(), new Detonation(casterId, living.level().getGameTime()));
+        remember(caster, living, mask(detonate));
         // remove first: the hit may kill the target, and death handlers must not see the detonated entries
         for (Holder<MobEffect> curse : detonate) {
             Curses.removeEntries(living, curse, casterId);
@@ -171,6 +186,82 @@ public final class LastRites {
             hurt(living, caster, (float) amount);
         }
         return new SpellHandlers.ImpactResult(true, critical);
+    }
+
+    // ------------------------------------------------------------------------------------------------ moments (phase 14B2)
+
+    /** Bits of the detonated curses for the client ({@link MomentPackets}). */
+    private static int mask(List<Holder<MobEffect>> curses) {
+        int mask = 0;
+        for (Holder<MobEffect> curse : curses) {
+            MobEffect effect = curse.value();
+            if (effect == CurseEffects.SOULBURN.value()) {
+                mask |= MomentPackets.SOULBURN;
+            } else if (effect == CurseEffects.SOUL_ROT.value()) {
+                mask |= MomentPackets.SOUL_ROT;
+            } else if (effect == CurseEffects.PESTILENCE.value()) {
+                mask |= MomentPackets.PESTILENCE;
+            } else {
+                mask |= MomentPackets.OTHER;
+            }
+        }
+        return mask;
+    }
+
+    /** A target of this tick's cast of the caster (body parts of one target count once, their bits are joined). */
+    private static void remember(LivingEntity caster, LivingEntity target, int mask) {
+        Cast cast = CASTS.computeIfAbsent(caster.getUUID(), k -> new Cast(caster, new java.util.LinkedHashMap<>(), new java.util.HashMap<>()));
+        cast.masks().merge(target.getId(), mask, (a, b) -> a | b);
+        cast.targets().put(target.getId(), target);
+    }
+
+    /**
+     * End of the game tick: one message per cast to everyone near the caster. The main target is the one with the base damage
+     * (fourth value 1), else the one with the most detonated curses, ties the nearest to the caster.
+     */
+    private static void sendCasts() {
+        if (CASTS.isEmpty()) {
+            return;
+        }
+        try {
+            for (Cast cast : CASTS.values()) {
+                if (!(cast.caster().level() instanceof net.minecraft.server.level.ServerLevel level) || cast.masks().isEmpty()) {
+                    continue;
+                }
+                Integer single = SINGLE.get(cast.caster().getUUID());
+                int main = single != null && cast.masks().containsKey(single) ? single : -1;
+                if (main < 0) {
+                    int bestBits = -1;
+                    double bestDistance = Double.MAX_VALUE;
+                    for (Map.Entry<Integer, Integer> e : cast.masks().entrySet()) {
+                        int bits = Integer.bitCount(e.getValue());
+                        double distance = cast.targets().get(e.getKey()).distanceToSqr(cast.caster());
+                        if (bits > bestBits || bits == bestBits && distance < bestDistance) {
+                            main = e.getKey();
+                            bestBits = bits;
+                            bestDistance = distance;
+                        }
+                    }
+                }
+                int n = Math.min(cast.masks().size(), 256);
+                int[] targets = new int[n];
+                byte[] masks = new byte[n];
+                int i = 0;
+                for (Map.Entry<Integer, Integer> e : cast.masks().entrySet()) {
+                    if (i >= n) {
+                        break;
+                    }
+                    targets[i] = e.getKey();
+                    masks[i] = (byte) (int) e.getValue();
+                    i++;
+                }
+                MomentPackets.sendRites(level, cast.caster(), new MomentPackets.Rites(main, targets, masks));
+            }
+        } catch (Exception e) {
+            Blightcaller.LOGGER.error("Blightcaller: sending the Last Rites moment failed", e);
+        } finally {
+            CASTS.clear();
+        }
     }
 
     /**

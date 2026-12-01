@@ -21,6 +21,7 @@ public final class BlightcallerClientConfig {
     public static final ModConfigSpec.BooleanValue CURSE_TICK_SOUND;
     public static final ModConfigSpec.BooleanValue DRAIN_SOUL_TORN_SOUL;
     public static final ModConfigSpec.BooleanValue CAST_WEAPON_PARTICLES;
+    public static final ModConfigSpec.BooleanValue DEATH_ROT;
     public static final ModConfigSpec.BooleanValue CURSE_VEIL;
     public static final ModConfigSpec.EnumValue<IconMode> CURSE_ICONS;
     public static final ModConfigSpec.IntValue CURSE_ICON_RANGE;
@@ -179,6 +180,16 @@ public final class BlightcallerClientConfig {
                 .translation("blightcaller.configuration.cast_weapon_particles")
                 .define("weapon_particles", true);
         builder.pop();
+
+        builder.comment("Short moments of the curses (phase 14B2).")
+                .translation("blightcaller.configuration.moments")
+                .push("moments");
+        DEATH_ROT = builder
+                .comment("A cursed enemy that dies rots away: a little rot from it besides the usual cloud of death.",
+                        "Off: only the usual cloud.")
+                .translation("blightcaller.configuration.death_rot")
+                .define("death_rot", true);
+        builder.pop();
         SPEC = builder.build();
     }
 
@@ -202,6 +213,11 @@ public final class BlightcallerClientConfig {
     /** Cast particles at the tip of the weapon (default on, phase 14B1). */
     public static boolean castWeaponParticles() {
         return !SPEC.isLoaded() || CAST_WEAPON_PARTICLES.get();
+    }
+
+    /** Rot when a cursed enemy dies (default on, phase 14B2). */
+    public static boolean deathRot() {
+        return !SPEC.isLoaded() || DEATH_ROT.get();
     }
 
     /** The veil over cursed mobs (default off since phase I.1). */
