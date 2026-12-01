@@ -1,0 +1,111 @@
+{
+  "_comment": "Layers of Blightcaller's own sounds (phase 14C): when the client plays a main event of this file, it plays its layer events with it (same position, volume and pitch of the instance, optional delay in ticks). Every event is defined in sounds.json and uses only vanilla sound files. Resource packs can replace this file.",
+  "blightcaller:spell.hex_bolt.casting": [
+    {
+      "sound": "blightcaller:layer.spell.hex_bolt.casting.1"
+    }
+  ],
+  "blightcaller:spell.hex_bolt.release": [
+    {
+      "sound": "blightcaller:layer.spell.hex_bolt.release.1"
+    }
+  ],
+  "blightcaller:spell.blight_burst.casting": [
+    {
+      "sound": "blightcaller:layer.spell.blight_burst.casting.1"
+    }
+  ],
+  "blightcaller:spell.blight_burst.release": [
+    {
+      "sound": "blightcaller:layer.spell.blight_burst.release.1"
+    }
+  ],
+  "blightcaller:spell.soul_rot.casting": [
+    {
+      "sound": "blightcaller:layer.spell.soul_rot.casting.1"
+    },
+    {
+      "sound": "blightcaller:layer.spell.soul_rot.casting.2"
+    }
+  ],
+  "blightcaller:spell.soul_rot.release": [
+    {
+      "sound": "blightcaller:layer.spell.soul_rot.release.1"
+    }
+  ],
+  "blightcaller:spell.enfeeble.casting": [
+    {
+      "sound": "blightcaller:layer.spell.enfeeble.casting.1"
+    },
+    {
+      "sound": "blightcaller:layer.spell.enfeeble.casting.2"
+    }
+  ],
+  "blightcaller:spell.enfeeble.release": [
+    {
+      "sound": "blightcaller:layer.spell.enfeeble.release.1"
+    }
+  ],
+  "blightcaller:spell.gravebind.casting": [
+    {
+      "sound": "blightcaller:layer.spell.gravebind.casting.1"
+    }
+  ],
+  "blightcaller:spell.gravebind.release": [
+    {
+      "sound": "blightcaller:layer.spell.gravebind.release.1"
+    }
+  ],
+  "blightcaller:spell.pestilence.casting": [
+    {
+      "sound": "blightcaller:layer.spell.pestilence.casting.1"
+    }
+  ],
+  "blightcaller:spell.pestilence.release": [
+    {
+      "sound": "blightcaller:layer.spell.pestilence.release.1"
+    },
+    {
+      "sound": "blightcaller:layer.spell.pestilence.release.2"
+    },
+    {
+      "sound": "blightcaller:layer.spell.pestilence.release.3"
+    }
+  ],
+  "blightcaller:spell.drain_soul.casting": [
+    {
+      "sound": "blightcaller:layer.spell.drain_soul.casting.1"
+    }
+  ],
+  "blightcaller:spell.last_rites.release": [
+    {
+      "sound": "blightcaller:layer.spell.last_rites.release.1"
+    }
+  ],
+  "blightcaller:moment.last_rites.burst": [
+    {
+      "sound": "blightcaller:layer.moment.last_rites.burst.1"
+    },
+    {
+      "sound": "blightcaller:layer.moment.last_rites.burst.2"
+    }
+  ],
+  "blightcaller:moment.curse_level": [
+    {
+      "sound": "blightcaller:layer.moment.curse_level.1"
+    },
+    {
+      "sound": "blightcaller:layer.moment.curse_level.2"
+    }
+  ],
+  "blightcaller:moment.enfeeble.sag": [
+    {
+      "sound": "blightcaller:layer.moment.enfeeble.sag.1"
+    }
+  ],
+  "blightcaller:moment.pestilence.jump": [
+    {
+      "sound": "blightcaller:layer.moment.pestilence.jump.1"
+    }
+  ]
+}

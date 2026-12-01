@@ -11,7 +11,7 @@
         "id": "spell_engine:one_handed_area_charge"
       },
       "sound": {
-        "id": "spell_engine:generic_soul_casting",
+        "id": "blightcaller:spell.gravebind.casting",
         "randomness": 0.0
       }
     }
@@ -34,9 +34,7 @@
       ]
     },
     "sound": {
-      "id": "minecraft:entity.warden.dig",
-      "volume": 0.7,
-      "pitch": 1.4
+      "id": "blightcaller:spell.gravebind.release"
     }
   },
   "target": {
@@ -112,7 +110,7 @@
         ]
       },
       "sound": {
-        "id": "minecraft:block.soul_sand.break",
+        "id": "blightcaller:spell.gravebind.impact",
         "volume": 1.2,
         "pitch": 0.6
       }
@@ -174,7 +172,7 @@
         ]
       },
       "sound": {
-        "id": "minecraft:block.soul_sand.break",
+        "id": "blightcaller:spell.gravebind.impact",
         "volume": 1.2,
         "pitch": 0.6
       }

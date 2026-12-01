@@ -45,7 +45,7 @@
           ]
         },
         "sound": {
-          "id": "spell_engine:poison_cloud_spawn",
+          "id": "blightcaller:spell.blight_burst.impact",
           "volume": 1.0,
           "pitch": 0.8
         }

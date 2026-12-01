@@ -1,6 +1,7 @@
 package com.drehverschluss.blightcaller.curse;
 
 import com.drehverschluss.blightcaller.Blightcaller;
+import com.drehverschluss.blightcaller.fx.BlightcallerSounds;
 import com.drehverschluss.blightcaller.fx.MomentPackets;
 import com.drehverschluss.blightcaller.config.BlightcallerConfig;
 import java.util.HashMap;
@@ -10,7 +11,6 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
@@ -263,12 +263,12 @@ public final class Pestilence {
     /**
      * The jump to the new carrier: the client draws a small swarm of spores flying from the old to the new carrier and wrapping it
      * for a moment ({@code client.fx.Moments}, phase 14B2; until then an arc of dust and vanilla sneeze particles); the wet sound
-     * stays here.
+     * stays here (phase 14C: own event, today's sculk spread a little quieter with a quiet rustle, {@code BlightcallerSounds}).
      */
     private static void effects(ServerLevel level, LivingEntity from, LivingEntity to) {
         MomentPackets.sendSwarm(from, to);
         Vec3 b = to.position().add(0.0, to.getBbHeight() * 0.6, 0.0);
-        level.playSound(null, b.x, b.y, b.z, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.PLAYERS, 1.0F, 0.6F);
+        level.playSound(null, b.x, b.y, b.z, BlightcallerSounds.PESTILENCE_JUMP, SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
     static int interval() {

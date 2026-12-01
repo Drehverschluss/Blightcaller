@@ -39,6 +39,8 @@ public class BlightcallerClient {
             SkillTreeClient.init();
         }
         FxClient.register(modEventBus);
+        // layered sounds (phase 14C); the sounds of the curse moments come from client.sound.MomentSounds
+        com.drehverschluss.blightcaller.client.sound.SoundLayers.register(modEventBus);
         CurseDisplay.register(modEventBus);
         com.drehverschluss.blightcaller.client.WeaponClient.register(modEventBus);
     }

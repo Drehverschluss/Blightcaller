@@ -49,6 +49,8 @@ public class Blightcaller {
         CurseEffects.register(modEventBus);
         CurseData.register(modEventBus);
         BlightcallerParticles.register(modEventBus);
+        // own sounds of phase 14C (vanilla sound files only, assets/blightcaller/sounds.json)
+        com.drehverschluss.blightcaller.fx.BlightcallerSounds.register(modEventBus);
         BlightcallerItems.init();
         BlightcallerTrinkets.init();
         modEventBus.addListener(RegisterEvent.class, BlightcallerItems::onRegister);

@@ -11,7 +11,7 @@
         "id": "spell_engine:one_handed_projectile_charge"
       },
       "sound": {
-        "id": "spell_engine:generic_soul_casting",
+        "id": "blightcaller:spell.hex_bolt.casting",
         "randomness": 0.0
       }
     }
@@ -31,7 +31,7 @@
       "launch_properties": {
         "velocity": 1.1,
         "sound": {
-          "id": "spell_engine:generic_soul_release"
+          "id": "blightcaller:spell.hex_bolt.release"
         }
       },
       "projectile": {
@@ -224,7 +224,7 @@
         ]
       },
       "sound": {
-        "id": "minecraft:entity.wither.shoot",
+        "id": "blightcaller:spell.hex_bolt.impact",
         "volume": 0.35,
         "pitch": 1.6,
         "randomness": 0.1

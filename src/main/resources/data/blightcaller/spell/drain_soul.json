@@ -15,20 +15,19 @@
         "id": "spell_engine:two_handed_channeling"
       },
       "start_sound": {
-        "id": "minecraft:entity.vex.charge",
+        "id": "blightcaller:spell.drain_soul.start",
         "volume": 0.8,
         "pitch": 0.6
       },
       "sound": {
-        "id": "spell_engine:generic_soul_casting",
+        "id": "blightcaller:spell.drain_soul.casting",
         "randomness": 0.0
       }
     }
   },
   "release": {
     "sound": {
-      "id": "spell_engine:generic_soul_release",
-      "pitch": 0.7
+      "id": "blightcaller:spell.drain_soul.release"
     }
   },
   "target": {
@@ -107,7 +106,7 @@
         ]
       },
       "sound": {
-        "id": "minecraft:particle.soul_escape",
+        "id": "blightcaller:spell.drain_soul.impact",
         "volume": 1.0,
         "pitch": 0.8,
         "randomness": 0.2

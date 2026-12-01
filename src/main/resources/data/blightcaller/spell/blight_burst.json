@@ -11,7 +11,7 @@
         "id": "spell_engine:one_handed_projectile_charge"
       },
       "sound": {
-        "id": "spell_engine:generic_soul_casting",
+        "id": "blightcaller:spell.blight_burst.casting",
         "randomness": 0.0
       }
     }
@@ -31,8 +31,7 @@
       "launch_properties": {
         "velocity": 0.9,
         "sound": {
-          "id": "spell_engine:generic_soul_release",
-          "pitch": 0.8
+          "id": "blightcaller:spell.blight_burst.release"
         }
       },
       "projectile": {
@@ -126,7 +125,7 @@
       ]
     },
     "sound": {
-      "id": "spell_engine:poison_cloud_spawn",
+      "id": "blightcaller:spell.blight_burst.impact",
       "volume": 1.0,
       "pitch": 0.8
     }

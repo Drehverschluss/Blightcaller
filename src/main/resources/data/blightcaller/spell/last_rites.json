@@ -30,9 +30,7 @@
       ]
     },
     "sound": {
-      "id": "minecraft:block.bell.use",
-      "volume": 1.0,
-      "pitch": 0.5
+      "id": "blightcaller:spell.last_rites.release"
     }
   },
   "target": {
@@ -137,7 +135,7 @@
         "particles": []
       },
       "sound": {
-        "id": "minecraft:entity.vex.death",
+        "id": "blightcaller:spell.last_rites.impact",
         "volume": 1.0,
         "pitch": 0.6,
         "randomness": 0.1

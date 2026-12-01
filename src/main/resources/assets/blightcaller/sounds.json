@@ -160,5 +160,1217 @@
         "pitch": 1.35
       }
     ]
+  },
+  "spell.hex_bolt.casting": {
+    "subtitle": "subtitles.blightcaller.spell.hex_bolt.casting",
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/resonate1",
+        "volume": 0.9,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate2",
+        "volume": 0.9,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate3",
+        "volume": 0.9,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate4",
+        "volume": 0.9,
+        "pitch": 0.55
+      }
+    ]
+  },
+  "layer.spell.hex_bolt.casting.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/enchantment_table/enchant1",
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/enchantment_table/enchant2",
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/enchantment_table/enchant3",
+        "volume": 0.55,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "spell.hex_bolt.release": {
+    "subtitle": "subtitles.blightcaller.spell.hex_bolt.release",
+    "sounds": [
+      {
+        "name": "minecraft:mob/breeze/shoot",
+        "volume": 0.25,
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/breeze/shoot",
+        "volume": 0.25,
+        "pitch": 0.68
+      }
+    ]
+  },
+  "layer.spell.hex_bolt.release.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/step1",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step2",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step3",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step4",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step5",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step6",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step7",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step8",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step9",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step10",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step11",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step12",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step13",
+        "volume": 0.95,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/step14",
+        "volume": 0.95,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "spell.blight_burst.casting": {
+    "subtitle": "subtitles.blightcaller.spell.blight_burst.casting",
+    "sounds": [
+      {
+        "name": "minecraft:block/honeyblock/slide1",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/honeyblock/slide2",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/honeyblock/slide3",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/honeyblock/slide4",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "layer.spell.blight_burst.casting.1": {
+    "sounds": [
+      {
+        "name": "minecraft:item/bottle/fill1",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:item/bottle/fill2",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:item/bottle/fill3",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:item/bottle/fill4",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "spell.blight_burst.release": {
+    "subtitle": "subtitles.blightcaller.spell.blight_burst.release",
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/small1",
+        "volume": 0.65,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/slime/small2",
+        "volume": 0.65,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/slime/small3",
+        "volume": 0.65,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/slime/small4",
+        "volume": 0.65,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/slime/small5",
+        "volume": 0.65,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "layer.spell.blight_burst.release.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/mud/break1",
+        "volume": 0.55,
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/mud/break2",
+        "volume": 0.55,
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/mud/break3",
+        "volume": 0.55,
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/mud/break4",
+        "volume": 0.55,
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/mud/break5",
+        "volume": 0.55,
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/mud/break6",
+        "volume": 0.55,
+        "pitch": 0.75
+      }
+    ]
+  },
+  "spell.soul_rot.casting": {
+    "subtitle": "subtitles.blightcaller.spell.soul_rot.casting",
+    "sounds": [
+      {
+        "name": "minecraft:block/sculk/charge1",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/sculk/charge2",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/sculk/charge3",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/sculk/charge4",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/sculk/charge5",
+        "volume": 1.0,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "layer.spell.soul_rot.casting.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/honeyblock/slide1",
+        "volume": 0.8,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/honeyblock/slide2",
+        "volume": 0.8,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/honeyblock/slide3",
+        "volume": 0.8,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/honeyblock/slide4",
+        "volume": 0.8,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "layer.spell.soul_rot.casting.2": {
+    "sounds": [
+      {
+        "name": "minecraft:block/sculk_catalyst/break1",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk_catalyst/break2",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk_catalyst/break3",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk_catalyst/break4",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk_catalyst/break5",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk_catalyst/break6",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk_catalyst/break7",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk_catalyst/break8",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk_catalyst/break9",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk_catalyst/break10",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "spell.soul_rot.release": {
+    "subtitle": "subtitles.blightcaller.spell.soul_rot.release",
+    "sounds": [
+      {
+        "name": "minecraft:block/mud/break1",
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/mud/break2",
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/mud/break3",
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/mud/break4",
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/mud/break5",
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/mud/break6",
+        "volume": 0.55,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "layer.spell.soul_rot.release.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/sculk_vein/break1",
+        "volume": 0.7,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/sculk_vein/break2",
+        "volume": 0.7,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/sculk_vein/break3",
+        "volume": 0.7,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/sculk_vein/break4",
+        "volume": 0.7,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/sculk_vein/break5",
+        "volume": 0.7,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "spell.enfeeble.casting": {
+    "subtitle": "subtitles.blightcaller.spell.enfeeble.casting",
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/resonate1",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate2",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate3",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate4",
+        "volume": 1.0,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "layer.spell.enfeeble.casting.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/trial_spawner/ambient_ominous1",
+        "volume": 0.5,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/trial_spawner/ambient_ominous2",
+        "volume": 0.5,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/trial_spawner/ambient_ominous3",
+        "volume": 0.5,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/trial_spawner/ambient_ominous4",
+        "volume": 0.5,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/trial_spawner/ambient_ominous5",
+        "volume": 0.5,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "layer.spell.enfeeble.casting.2": {
+    "sounds": [
+      {
+        "name": "minecraft:block/enchantment_table/enchant1",
+        "volume": 0.4,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/enchantment_table/enchant2",
+        "volume": 0.4,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/enchantment_table/enchant3",
+        "volume": 0.4,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "spell.enfeeble.release": {
+    "subtitle": "subtitles.blightcaller.spell.enfeeble.release",
+    "sounds": [
+      {
+        "name": "minecraft:mob/illusion_illager/prepare_blind",
+        "volume": 0.6,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "layer.spell.enfeeble.release.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst_cluster/break1",
+        "volume": 0.8,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/break2",
+        "volume": 0.8,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/break3",
+        "volume": 0.8,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/break4",
+        "volume": 0.8,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "spell.gravebind.casting": {
+    "subtitle": "subtitles.blightcaller.spell.gravebind.casting",
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/resonate1",
+        "volume": 0.9,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate2",
+        "volume": 0.9,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate3",
+        "volume": 0.9,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate4",
+        "volume": 0.9,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "layer.spell.gravebind.casting.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/chain/step1",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/chain/step2",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/chain/step3",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/chain/step4",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/chain/step5",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/chain/step6",
+        "volume": 1.0,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "spell.gravebind.release": {
+    "subtitle": "subtitles.blightcaller.spell.gravebind.release",
+    "sounds": [
+      {
+        "name": "minecraft:block/chain/break1",
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/chain/break2",
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/chain/break3",
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/chain/break4",
+        "volume": 0.55,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "layer.spell.gravebind.release.1": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/dig",
+        "volume": 0.4,
+        "pitch": 1.4
+      }
+    ]
+  },
+  "spell.pestilence.casting": {
+    "subtitle": "subtitles.blightcaller.spell.pestilence.casting",
+    "sounds": [
+      {
+        "name": "minecraft:block/frogspawn/hatch1",
+        "volume": 0.7,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/frogspawn/hatch2",
+        "volume": 0.7,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/frogspawn/hatch3",
+        "volume": 0.7,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/frogspawn/hatch4",
+        "volume": 0.7,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "layer.spell.pestilence.casting.1": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/silverfish/step1",
+        "volume": 0.18,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/silverfish/step2",
+        "volume": 0.18,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/silverfish/step3",
+        "volume": 0.18,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/silverfish/step4",
+        "volume": 0.18,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "spell.pestilence.release": {
+    "subtitle": "subtitles.blightcaller.spell.pestilence.release",
+    "sounds": [
+      {
+        "name": "minecraft:block/fungus/break1",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/fungus/break2",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/fungus/break3",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/fungus/break4",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/fungus/break5",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/fungus/break6",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "layer.spell.pestilence.release.1": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/silverfish/say1",
+        "volume": 0.3,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/silverfish/say2",
+        "volume": 0.3,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/silverfish/say3",
+        "volume": 0.3,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/silverfish/say4",
+        "volume": 0.3,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "layer.spell.pestilence.release.2": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/attack1",
+        "volume": 0.35,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/slime/attack2",
+        "volume": 0.35,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "layer.spell.pestilence.release.3": {
+    "sounds": [
+      {
+        "name": "minecraft:block/spore_blossom/break1",
+        "volume": 0.6,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/spore_blossom/break2",
+        "volume": 0.6,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/spore_blossom/break3",
+        "volume": 0.6,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/spore_blossom/break4",
+        "volume": 0.6,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/spore_blossom/break5",
+        "volume": 0.6,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "spell.drain_soul.casting": {
+    "subtitle": "subtitles.blightcaller.spell.drain_soul.casting",
+    "sounds": [
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind1",
+        "volume": 1.0,
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind2",
+        "volume": 1.0,
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind3",
+        "volume": 1.0,
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:ambient/nether/soulsand_valley/wind4",
+        "volume": 1.0,
+        "pitch": 0.85
+      }
+    ]
+  },
+  "layer.spell.drain_soul.casting.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/respawn_anchor/ambient1",
+        "volume": 0.35,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/ambient2",
+        "volume": 0.35,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "spell.drain_soul.release": {
+    "subtitle": "subtitles.blightcaller.spell.drain_soul.release",
+    "sounds": [
+      {
+        "name": "minecraft:mob/breeze/inhale1",
+        "volume": 0.9,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/breeze/inhale2",
+        "volume": 0.9,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "spell.last_rites.release": {
+    "subtitle": "subtitles.blightcaller.spell.last_rites.release",
+    "sounds": [
+      {
+        "name": "minecraft:mob/breeze/inhale1",
+        "volume": 0.9,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/breeze/inhale2",
+        "volume": 0.9,
+        "pitch": 0.55
+      }
+    ]
+  },
+  "layer.spell.last_rites.release.1": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/sonic_charge1",
+        "volume": 0.2,
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge2",
+        "volume": 0.2,
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge3",
+        "volume": 0.2,
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge4",
+        "volume": 0.2,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "moment.last_rites.burst": {
+    "subtitle": "subtitles.blightcaller.moment.last_rites.burst",
+    "sounds": [
+      {
+        "name": "minecraft:block/bell/bell_use01",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/bell/bell_use02",
+        "volume": 1.0,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "layer.moment.last_rites.burst.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/bell/resonate",
+        "volume": 0.8,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "layer.moment.last_rites.burst.2": {
+    "sounds": [
+      {
+        "name": "minecraft:block/respawn_anchor/charge1",
+        "volume": 0.6,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/charge2",
+        "volume": 0.6,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/charge3",
+        "volume": 0.6,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "moment.curse_level": {
+    "subtitle": "subtitles.blightcaller.moment.curse_level",
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst_cluster/place1",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/place2",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/place3",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/place4",
+        "volume": 1.0,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "layer.moment.curse_level.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/resonate1",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate2",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate3",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate4",
+        "volume": 1.0,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "layer.moment.curse_level.2": {
+    "sounds": [
+      {
+        "name": "minecraft:block/enchantment_table/enchant1",
+        "volume": 0.35,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/enchantment_table/enchant2",
+        "volume": 0.35,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block/enchantment_table/enchant3",
+        "volume": 0.35,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "moment.enfeeble.sag": {
+    "subtitle": "subtitles.blightcaller.moment.enfeeble.sag",
+    "sounds": [
+      {
+        "name": "minecraft:block/respawn_anchor/deplete1",
+        "volume": 0.18,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/deplete2",
+        "volume": 0.18,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "layer.moment.enfeeble.sag.1": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/allay/death1",
+        "volume": 0.08,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/allay/death2",
+        "volume": 0.08,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "moment.pestilence.jump": {
+    "subtitle": "subtitles.blightcaller.moment.pestilence.jump",
+    "sounds": [
+      {
+        "name": "minecraft:block/sculk/spread1",
+        "volume": 0.8,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk/spread2",
+        "volume": 0.8,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk/spread3",
+        "volume": 0.8,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk/spread4",
+        "volume": 0.8,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/sculk/spread5",
+        "volume": 0.8,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "layer.moment.pestilence.jump.1": {
+    "sounds": [
+      {
+        "name": "minecraft:block/azalea_leaves/step1",
+        "volume": 0.35,
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:block/azalea_leaves/step2",
+        "volume": 0.35,
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:block/azalea_leaves/step3",
+        "volume": 0.35,
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:block/azalea_leaves/step4",
+        "volume": 0.35,
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:block/azalea_leaves/step5",
+        "volume": 0.35,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "moment.death": {
+    "subtitle": "subtitles.blightcaller.moment.death",
+    "sounds": [
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed1",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed2",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed3",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed4",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed5",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed6",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed7",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed8",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed9",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed10",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed11",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed12",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed13",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "spell.hex_bolt.impact": {
+    "subtitle": "subtitles.blightcaller.spell.hex_bolt.impact",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wither.shoot",
+        "type": "event"
+      }
+    ]
+  },
+  "spell.blight_burst.impact": {
+    "subtitle": "subtitles.blightcaller.spell.blight_burst.impact",
+    "sounds": [
+      {
+        "name": "spell_engine:poison_cloud_spawn",
+        "type": "event"
+      }
+    ]
+  },
+  "spell.soul_rot.impact": {
+    "subtitle": "subtitles.blightcaller.spell.soul_rot.impact",
+    "sounds": [
+      {
+        "name": "minecraft:block.sculk.spread",
+        "type": "event"
+      }
+    ]
+  },
+  "spell.enfeeble.impact": {
+    "subtitle": "subtitles.blightcaller.spell.enfeeble.impact",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.cast_spell",
+        "type": "event"
+      }
+    ]
+  },
+  "spell.gravebind.impact": {
+    "subtitle": "subtitles.blightcaller.spell.gravebind.impact",
+    "sounds": [
+      {
+        "name": "minecraft:block.soul_sand.break",
+        "type": "event"
+      }
+    ]
+  },
+  "spell.pestilence.impact": {
+    "subtitle": "subtitles.blightcaller.spell.pestilence.impact",
+    "sounds": [
+      {
+        "name": "minecraft:block.sculk_catalyst.bloom",
+        "type": "event"
+      }
+    ]
+  },
+  "spell.drain_soul.start": {
+    "subtitle": "subtitles.blightcaller.spell.drain_soul.start",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.charge",
+        "type": "event"
+      }
+    ]
+  },
+  "spell.drain_soul.impact": {
+    "subtitle": "subtitles.blightcaller.spell.drain_soul.impact",
+    "sounds": [
+      {
+        "name": "minecraft:particle.soul_escape",
+        "type": "event"
+      }
+    ]
+  },
+  "spell.last_rites.impact": {
+    "subtitle": "subtitles.blightcaller.spell.last_rites.impact",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.death",
+        "type": "event"
+      }
+    ]
   }
 }

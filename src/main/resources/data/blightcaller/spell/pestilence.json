@@ -11,7 +11,7 @@
         "id": "spell_engine:one_handed_projectile_charge"
       },
       "sound": {
-        "id": "spell_engine:generic_soul_casting",
+        "id": "blightcaller:spell.pestilence.casting",
         "randomness": 0.0
       }
     }
@@ -21,8 +21,7 @@
       "id": "spell_engine:one_handed_projectile_release"
     },
     "sound": {
-      "id": "spell_engine:generic_soul_release",
-      "pitch": 0.9
+      "id": "blightcaller:spell.pestilence.release"
     }
   },
   "target": {
@@ -78,7 +77,7 @@
         ]
       },
       "sound": {
-        "id": "minecraft:block.sculk_catalyst.bloom",
+        "id": "blightcaller:spell.pestilence.impact",
         "volume": 1.2,
         "pitch": 0.7
       }

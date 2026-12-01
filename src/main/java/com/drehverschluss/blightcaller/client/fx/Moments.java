@@ -2,6 +2,7 @@ package com.drehverschluss.blightcaller.client.fx;
 
 import com.drehverschluss.blightcaller.client.CurseParticles;
 import com.drehverschluss.blightcaller.client.display.CurseDisplay;
+import com.drehverschluss.blightcaller.client.sound.MomentSounds;
 import com.drehverschluss.blightcaller.config.BlightcallerClientConfig;
 import com.drehverschluss.blightcaller.curse.CurseEffects;
 import com.drehverschluss.blightcaller.curse.CurseView;
@@ -52,7 +53,7 @@ import org.jetbrains.annotations.Nullable;
  *     spores flies from the old carrier to the new one and wraps it for a moment.</li>
  * </ul>
  * Particles follow the particle setting; moments are only drawn for mobs within 32 blocks; in the own first person view nothing
- * of a moment on the own player is drawn.
+ * of a moment on the own player is drawn. The sounds of the moments (phase 14C) come from {@link MomentSounds}.
  */
 public final class Moments {
     // ---- Last Rites per target (user's choice at the halt of 14B2, variant 2): with the ring at the caster (16) and the ritual circle
@@ -103,15 +104,19 @@ public final class Moments {
         boolean deathDone;
         /** Game time of the last Last Rites on the mob (-1 = none). */
         long ritesAt = -1;
+        /** Game time this client's player last had an own curse on the mob (-1 = never; phase 14C, death sound). */
+        long ownSeen = -1;
     }
 
-    private record Rite(int entity, int mask, boolean main, long start, Vec3 at, float width, float height) {}
+    /** {@code bell}: the burst sound plays here (the main target, or the first target in range without one). */
+    private record Rite(int entity, int mask, boolean main, boolean bell, long start, Vec3 at, float width, float height) {}
 
     private record Swarm(int from, int to, Vec3 fromAt, long start, float seed) {}
 
     private record Ghost(int entity, long start) {}
 
-    private record Death(Vec3 at, float width, float height, Set<MobEffect> curses, float yaw) {}
+    /** {@code own}: the mob wore a curse of this client's player shortly before it died (death sound). */
+    private record Death(Vec3 at, float width, float height, Set<MobEffect> curses, float yaw, boolean own) {}
 
     private static final Map<Integer, State> STATES = new HashMap<>();
     private static final List<Rite> RITES = new ArrayList<>();
@@ -165,12 +170,16 @@ public final class Moments {
             }
             if (current.size() >= 3 && state.present.size() < 3) {
                 levelRing(level, living);
+                MomentSounds.curseLevel(level, living, view);
             }
         }
         state.newcomer = false;
         state.present = current;
         for (MobEffect curse : current) {
             state.seen.put(curse, now);
+        }
+        if (cursed && Minecraft.getInstance().player != null && MomentSounds.hasOwn(view, Minecraft.getInstance().player.getUUID())) {
+            state.ownSeen = now;
         }
     }
 
@@ -183,6 +192,7 @@ public final class Moments {
         // user's wish: they looked like a druid's vines and, as dark veins of rot, still did not please); its hit and its sign stay
         if (curse == CurseEffects.ENFEEBLE.value()) {
             runeCircle(level, living);
+            MomentSounds.enfeebleSag(level, living);
             if (GHOSTS.size() < 32) {
                 GHOSTS.add(new Ghost(living.getId(), now));
             }
@@ -268,8 +278,9 @@ public final class Moments {
             return;
         }
         // drawn in the client tick, all deaths of this tick together within one budget
+        boolean own = state.ownSeen >= 0 && state.ownSeen >= state.dyingSince - DEATH_MEMORY;
         DEATHS.add(new Death(living.position(), Math.min(living.getBbWidth(), 6.0F), Math.min(living.getBbHeight(), 8.0F), curses,
-                living.yBodyRot));
+                living.yBodyRot, own));
         deaths++;
     }
 
@@ -285,6 +296,15 @@ public final class Moments {
         ritesReceived++;
         long now = level.getGameTime();
         int implode = RITES_IMPLODE;
+        // the burst sound plays once per cast: at the main target, or at the first target in range if the main target is not
+        boolean mainInRange = false;
+        for (int i = 0; i < rites.targets().length; i++) {
+            Entity e = level.getEntity(rites.targets()[i]);
+            if (rites.targets()[i] == rites.main() && e instanceof LivingEntity && inRange(e)) {
+                mainInRange = true;
+            }
+        }
+        boolean bellPlaced = false;
         for (int i = 0; i < rites.targets().length; i++) {
             Entity e = level.getEntity(rites.targets()[i]);
             if (!(e instanceof LivingEntity living) || !inRange(living) || RITES.size() >= 128) {
@@ -293,7 +313,9 @@ public final class Moments {
             boolean main = rites.targets()[i] == rites.main();
             float w = Math.min(living.getBbWidth(), 6.0F);
             float h = Math.min(living.getBbHeight(), 8.0F);
-            RITES.add(new Rite(living.getId(), rites.masks()[i] & 0xFF, main, now, living.position(), w, h));
+            boolean bell = !bellPlaced && (main || !mainInRange);
+            bellPlaced |= bell;
+            RITES.add(new Rite(living.getId(), rites.masks()[i] & 0xFF, main, bell, now, living.position(), w, h));
             State state = STATES.get(living.getId());
             if (state != null) {
                 state.ritesAt = now;
@@ -365,6 +387,9 @@ public final class Moments {
         float h = rite.height();
         RandomSource random = level.random;
         Vec3 c = pos.add(0.0, h * 0.6, 0.0);
+        if (rite.bell()) {
+            MomentSounds.ritesBurst(level, c);
+        }
         // Spell Engine's violet skulls (back since 14B1.1), as in the spell file until 14B2
         ParticleOptions skull = magicSkull();
         int skulls = RITES_SKULLS;
@@ -492,6 +517,9 @@ public final class Moments {
             float share = total <= DEATH_BUDGET ? 1.0F : DEATH_BUDGET / (float) total;
             for (Death d : DEATHS) {
                 death(level, d, share);
+                if (d.own()) {
+                    MomentSounds.death(level, d.at().add(0.0, d.height() * 0.5, 0.0));
+                }
             }
             DEATHS.clear();
         }
