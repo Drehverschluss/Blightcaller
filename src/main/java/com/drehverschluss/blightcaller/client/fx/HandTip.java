@@ -105,8 +105,8 @@ public final class HandTip {
         }
     }
 
-    /** Whether Iris is drawing its shadow pass right now (by reflection, Iris is no dependency). */
-    private static boolean inShadowPass() {
+    /** Whether Iris is drawing its shadow pass right now (by reflection, Iris is no dependency; also the Hexbinder eye, 14D). */
+    public static boolean inShadowPass() {
         if (!irisLooked) {
             irisLooked = true;
             try {

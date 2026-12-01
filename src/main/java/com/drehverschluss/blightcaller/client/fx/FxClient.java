@@ -32,6 +32,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  *     <li>The particle that starts the cast wave ({@link GraveWaveParticle}) and the dust of crumbling chains.</li>
  *     <li>Blight Burst in flight: a ball of slime with a trail and a splash ({@link BlightBurstFx}, phase 12B.1).</li>
  *     <li>Cast particles at the tip of the weapon ({@link CastFx}, phase 14B1) and the own particle set ({@link BlightParticle}).</li>
+ *     <li>The tier 4 robes ({@link SetFx}, phase 14D): spores falling from Blightspore, the glow of the Hexbinder eye.</li>
  * </ul>
  * Every hook catches its own exceptions: a visual must never break the game.
  */
@@ -71,6 +72,8 @@ public final class FxClient {
             Moments.clientTick();
             DrainSoulBeam.tick();
             BlightBurstFx.tick();
+            // the tier 4 robes (phase 14D): Blightspore's spores, the glow of the Hexbinder eye
+            SetFx.clientTick();
         } catch (Exception e) {
             warn(e);
         }

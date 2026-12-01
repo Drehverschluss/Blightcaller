@@ -654,6 +654,19 @@ public class BlightParticle extends TextureSheetParticle {
         return p;
     }
 
+    /**
+     * A spore shed by the Blightspore robe (phase 14D, {@link SetFx}): lives longer than a pollen spore and sinks slowly and
+     * steadily ({@code sink} blocks per tick at most), still swaying; stops on the ground instead of falling through it.
+     */
+    public BlightParticle shed(int life, float sink) {
+        lifetime = Math.max(4, life);
+        friction = 0.96F;
+        // terminal speed of yd -= 0.04 g; yd *= f is 0.04 g f / (1 - f)
+        gravity = sink * (1.0F - friction) / (0.04F * friction);
+        hasPhysics = true;
+        return this;
+    }
+
     /** The provider of a kind, remembering its sprites for {@link #spawn} (registered in {@link FxClient}). */
     public static Provider provider(Kind kind, SpriteSet sprites) {
         SPRITES.put(kind, sprites);

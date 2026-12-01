@@ -22,6 +22,8 @@ public final class BlightcallerClientConfig {
     public static final ModConfigSpec.BooleanValue DRAIN_SOUL_TORN_SOUL;
     public static final ModConfigSpec.BooleanValue CAST_WEAPON_PARTICLES;
     public static final ModConfigSpec.BooleanValue DEATH_ROT;
+    public static final ModConfigSpec.BooleanValue BLIGHTSPORE_SPORES;
+    public static final ModConfigSpec.BooleanValue HEXBINDER_EYE;
     public static final ModConfigSpec.BooleanValue CURSE_VEIL;
     public static final ModConfigSpec.EnumValue<IconMode> CURSE_ICONS;
     public static final ModConfigSpec.IntValue CURSE_ICON_RANGE;
@@ -190,6 +192,21 @@ public final class BlightcallerClientConfig {
                 .translation("blightcaller.configuration.death_rot")
                 .define("death_rot", true);
         builder.pop();
+
+        builder.comment("Quiet effects of the tier 4 robes on the one who wears them (phase 14D). Never in your own first person view.")
+                .translation("blightcaller.configuration.robes")
+                .push("robes");
+        BLIGHTSPORE_SPORES = builder
+                .comment("The Blightspore Robe sheds a few matte spores from the shoulders and the hem (yours in third person and other players').",
+                        "Off: no spores.")
+                .translation("blightcaller.configuration.blightspore_spores")
+                .define("blightspore_spores", true);
+        HEXBINDER_EYE = builder
+                .comment("The brow eye of the Hexbinder Robe glows brighter while the wearer's curses lie on enemies nearby, more with every cursed enemy.",
+                        "Off: the eye always glows as without curses.")
+                .translation("blightcaller.configuration.hexbinder_eye")
+                .define("hexbinder_eye", true);
+        builder.pop();
         SPEC = builder.build();
     }
 
@@ -218,6 +235,16 @@ public final class BlightcallerClientConfig {
     /** Rot when a cursed enemy dies (default on, phase 14B2). */
     public static boolean deathRot() {
         return !SPEC.isLoaded() || DEATH_ROT.get();
+    }
+
+    /** Spores falling from the Blightspore Robe (default on, phase 14D). */
+    public static boolean blightsporeSpores() {
+        return !SPEC.isLoaded() || BLIGHTSPORE_SPORES.get();
+    }
+
+    /** The Hexbinder eye glowing up with own curses (default on, phase 14D). */
+    public static boolean hexbinderEye() {
+        return !SPEC.isLoaded() || HEXBINDER_EYE.get();
     }
 
     /** The veil over cursed mobs (default off since phase I.1). */
