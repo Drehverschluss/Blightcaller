@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0
+
+The first release after the beta 0.1.0, about looks and sound: the class now has its own particles, a sign for every curse, short moments and its own sounds. No values have changed: damage, curses, costs, gear and the skill tree are the same as in 0.1.0.
+
+- **Own particles**: rot smoke, rot drips, matte spores, hex embers, runes and pale soul shreds replace most of Spell Engine's standard particles in the Blightcaller spells, relics and weapon passives. They follow the particle setting, and pack makers can use them in spell files and with `/particle`.
+- **One sign per curse on the mob**: Soulburn lets sculk souls rise, Soul Rot drips and smokes at the trunk, Enfeeble circles the head with runes, Gravebind keeps its chains, Soul Rend tears off pale shreds and Pestilence clouds the legs with spores. You can tell every curse apart without the icons, also on bosses and on packs.
+- **Moments**: Last Rites pulls the curse icons into its targets and bursts with the signs of the detonated curses over a ritual circle of hex embers; a ring of hex embers closes above the icons at curse level 3; Enfeeble breaks a rune circle on the ground and its target's ghost sags; Pestilence sends a spore swarm to the next carrier; Blight Burst marks its area with a ground ring; Soul Rot leaves rot stains; Deepening Rot makes the signs denser; cursed enemies shed the signs of their curses when they die (client option).
+- **Casting**: small particles at the tip of the wand or the grimoire while a Blightcaller spell is cast, also for other players (client option).
+- **Own sounds**: every spell has its own casting and release sounds, layered from vanilla sounds and quieter than before, plus sounds for the Last Rites burst, curse level 3 (only for your own curses), Enfeeble, the Pestilence jump and the death of a cursed enemy. All hits have their own subtitles. Resource packs can change the layers in `sound_layers.json`.
+- **Tier 4 robes**: the Blightspore Robe now and then sheds a few matte spores from its shoulders and hem, and the brow eye of the Hexbinder Robe glows brighter while your curses lie on enemies nearby. Both can be turned off in the client config and are never in your own first person view.
+- New client options: `casting.weapon_particles`, `moments.death_rot`, `robes.blightspore_spores` and `robes.hexbinder_eye`.
+- Spell Engine's violet skulls stay on Hex Bolt and Last Rites.
+- The optional mod for the Dragonbone weapons is now called by its current name, BetterEnd: New Dawn (mod id `betterend`, nothing else changed).
+- Tested with Sodium, Iris, Complementary Unbound and Euphoria Patches, with RunelessRPG 0.4.1 and on a dedicated server with two players.
+
 ## 0.1.0 (Beta)
 
 First public version, released as a beta: the numbers can still change, and bug reports and balance feedback are very welcome on the [issue tracker](https://github.com/Drehverschluss/Blightcaller/issues).

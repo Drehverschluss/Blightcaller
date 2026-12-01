@@ -88,7 +88,7 @@ public final class BlightcallerItems {
             .build();
 
     private static final String TWEAKS_COMMENT = "ignore_items_required_mods: true registers items that need another mod even without that"
-            + " mod (Dragonbone Blight Wand and Dragonbone Blight Grimoire: Better End). Default false. Server and client"
+            + " mod (Dragonbone Blight Wand and Dragonbone Blight Grimoire: BetterEnd: New Dawn, mod id betterend). Default false. Server and client"
             + " must use the same value. Needs a restart. equipment_defaults_version: set by the mod. When an update changes the"
             + " defaults of equipment.json, entries that still have the old defaults get the new ones once, entries you changed are kept.";
 
