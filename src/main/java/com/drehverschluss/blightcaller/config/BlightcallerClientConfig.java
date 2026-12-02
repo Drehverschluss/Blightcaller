@@ -187,8 +187,8 @@ public final class BlightcallerClientConfig {
                 .translation("blightcaller.configuration.moments")
                 .push("moments");
         DEATH_ROT = builder
-                .comment("A cursed enemy that dies rots away: a little rot from it besides the usual cloud of death.",
-                        "Off: only the usual cloud.")
+                .comment("A cursed enemy that dies sheds the signs of its curses besides the usual cloud of death, with a very quiet sound if it wore one of your curses.",
+                        "Off: only the usual cloud, no sound.")
                 .translation("blightcaller.configuration.death_rot")
                 .define("death_rot", true);
         builder.pop();
@@ -232,7 +232,7 @@ public final class BlightcallerClientConfig {
         return !SPEC.isLoaded() || CAST_WEAPON_PARTICLES.get();
     }
 
-    /** Rot when a cursed enemy dies (default on, phase 14B2). */
+    /** Signs of the curses and the death sound when a cursed enemy dies (default on, phase 14B2). */
     public static boolean deathRot() {
         return !SPEC.isLoaded() || DEATH_ROT.get();
     }

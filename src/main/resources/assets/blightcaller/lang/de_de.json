@@ -67,7 +67,7 @@
   "blightcaller.configuration.moments": "Momente",
   "blightcaller.configuration.moments.tooltip": "Kurze Momente der Flüche.",
   "blightcaller.configuration.death_rot": "Fäulnis beim Tod",
-  "blightcaller.configuration.death_rot.tooltip": "Ein verfluchter Gegner, der stirbt, verfault: etwas Fäulnis zusätzlich zur üblichen Todeswolke. Aus: nur die übliche Wolke.",
+  "blightcaller.configuration.death_rot.tooltip": "Ein verfluchter Gegner, der stirbt, verliert die Zeichen seiner Flüche, zusätzlich zur üblichen Todeswolke, mit einem sehr leisen Ton, wenn er einen deiner Flüche trug. Aus: nur die übliche Wolke, kein Ton.",
   "blightcaller.configuration.robes": "Roben der Stufe 4",
   "blightcaller.configuration.robes.tooltip": "Leise Effekte der Roben der Stufe 4 an ihrem Träger. Nie in deiner eigenen Ich-Sicht.",
   "blightcaller.configuration.blightspore_spores": "Sporen der Fäulnissporenrobe",

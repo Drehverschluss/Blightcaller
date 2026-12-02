@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+A small patch with reworked icons. No gameplay changes: values, spells, recipes, loot, models and particles are the same as in 0.2.0.
+
+- **Reworked icons**: the Gravemother Upgrade Smithing Template, Gravemother's Bone Crystal, all four pieces of the Blightspore Robe and the Hexbinder Robe, the Rotheart Signet and Amulet, the Witchbone Band and Pendant, the Grave Candle, the Blight Orb, the Wailing Skull and the Blight Spell Scroll now have sharper, clearer icons. The mod also has a new mod logo.
+- **Config comment fixed**: the client option `moments.death_rot` now describes what it really does: a cursed enemy that dies sheds the signs of its curses, with a very quiet sound if it wore one of your curses. Key, value and default are unchanged.
+
 ## 0.2.0
 
 The first release after the beta 0.1.0, about looks and sound: the class now has its own particles, a sign for every curse, short moments and its own sounds. No values have changed: damage, curses, costs, gear and the skill tree are the same as in 0.1.0.

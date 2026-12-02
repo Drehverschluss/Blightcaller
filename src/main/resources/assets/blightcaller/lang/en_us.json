@@ -67,7 +67,7 @@
   "blightcaller.configuration.moments": "Moments",
   "blightcaller.configuration.moments.tooltip": "Short moments of the curses.",
   "blightcaller.configuration.death_rot": "Rot on Death",
-  "blightcaller.configuration.death_rot.tooltip": "A cursed enemy that dies rots away: a little rot from it besides the usual cloud of death. Off: only the usual cloud.",
+  "blightcaller.configuration.death_rot.tooltip": "A cursed enemy that dies sheds the signs of its curses besides the usual cloud of death, with a very quiet sound if it wore one of your curses. Off: only the usual cloud, no sound.",
   "blightcaller.configuration.robes": "Tier 4 Robes",
   "blightcaller.configuration.robes.tooltip": "Quiet effects of the tier 4 robes on the one who wears them. Never in your own first person view.",
   "blightcaller.configuration.blightspore_spores": "Blightspore Spores",
